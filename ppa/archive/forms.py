@@ -69,14 +69,6 @@ class CheckboxSelectMultipleWithDisabled(SelectDisabledMixin, forms.CheckboxSele
     """
 
 
-class CollectionCheckboxSelectMultiple(forms.CheckboxSelectMultiple):
-    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
-        option = super().create_option(name, value, label, selected, index, subindex, attrs)
-        if value and value.instance.digwork_count == 0:
-            option["attrs"]["disabled"] = "disabled"
-        return option
-
-
 class FacetChoiceField(forms.MultipleChoiceField):
     """Add CheckboxSelectMultiple field with facets taken from solr query"""
 
@@ -240,7 +232,6 @@ class SearchForm(forms.Form):
         queryset=Collection.objects.order_by("name"),
         label="Collection",
         widget=CheckboxSelectMultipleWithDisabled,
-        # widget=CollectionCheckboxSelectMultiple,
         required=False,
     )
     pub_date = RangeField(
