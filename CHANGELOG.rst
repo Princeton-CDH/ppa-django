@@ -3,6 +3,17 @@
 CHANGELOG
 =========
 
+3.17 (unreleased)
+-----------------
+
+- Consolidate Python dependencies and pytest configuration in ``pyproject.toml``,
+  add ``uv.lock``, and use uv for development, CI tests, and Sphinx builds.
+- Update the development and CI Python version to 3.12.16.
+- Refresh pre-commit hooks and GitHub Actions workflows, including the CodeQL
+  workflow, action pins, and permissions.
+- Improve Sphinx documentation coverage by adding missing docstrings and removing
+  an unused widget.
+
 3.16.1
 ----
 
