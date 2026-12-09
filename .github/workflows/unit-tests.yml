@@ -4,12 +4,15 @@ on:
   pull_request:
   schedule: # run automatically on main branch each Tuesday at 11am
     - cron: "0 16 * * 2"
+permissions: {}
 env:
   DJANGO_ENV: test
 jobs:
   js-unit:
     name: javascript unit tests
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,6 +36,8 @@ jobs:
   python-unit:
     name: Python unit tests
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     services:
       db:
         image: postgres:15
