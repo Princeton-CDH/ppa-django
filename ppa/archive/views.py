@@ -66,6 +66,10 @@ class DigitizedWorkListView(AjaxTemplateMixin, SolrLastModifiedMixin, ListView):
     query = None
 
     def get(self, *args, **kwargs):
+        """Override default get to work around detect a bug that generated
+        aggregated of cluster params, which is not supported; if detected,
+        redirect to archive search. Otherwise process response normally.
+        """
         # a bug used to allow aggregation of multiple cluster params,
         # which is not supported; if detected, redirect to archive search
         cluster_param = self.request.GET.getlist("cluster")

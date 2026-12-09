@@ -97,6 +97,8 @@ class Command(BaseCommand):
             self.stdout.write(f"python manage.py index_pages {' '.join(full_work_ids)}")
 
     def create_eebo_digwork(self, row):
+        """Create a :class:`~ppa.archive.models.DigitizedWork` for an EEBO record
+        from a row of spreadsheet data."""
         source_id = eebo_tcp.short_id(row["Volume ID"])
         # NOTE: for simplicity, this is written as a a one-time import.
         # for development, use admin filter by source to delete and re-import

@@ -194,7 +194,7 @@ class DigitizedWorkAdmin(ExportActionMixin, ExportMixin, admin.ModelAdmin):
     source_link.admin_order_field = "source_id"
 
     def change_view(self, request, object_id, form_url="", extra_context=None):
-        # customize behavior when copying a record and saving as new
+        """Customize behavior when copying a record and saving as new."""
         if request.POST.get("_saveasnew"):
             # if source is unset, this means we are loading the "save as new"
             # form for a hathitrust record
