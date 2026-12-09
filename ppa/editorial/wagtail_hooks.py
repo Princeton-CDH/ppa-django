@@ -1,10 +1,9 @@
 from django.utils.html import format_html
-
+from taggit.models import Tag
 from wagtail import hooks
 from wagtail.admin.panels import FieldPanel
 from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet
-from taggit.models import Tag
 from webpack_loader.templatetags.webpack_loader import render_bundle
 
 

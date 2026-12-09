@@ -10,8 +10,8 @@ import progressbar
 from django.core.management.base import BaseCommand
 from django.db import models
 from django.template.defaultfilters import pluralize
+from multiprocess import JoinableQueue, Process, cpu_count
 from parasolr.django import SolrClient, SolrQuerySet
-from multiprocess import Process, JoinableQueue, cpu_count
 
 from ppa.archive.models import DigitizedWork, Page
 from ppa.archive.solr import PageSearchQuerySet
@@ -55,7 +55,7 @@ def page_index_data(work_q, page_data_q):
 def process_index_queue(index_data_q, total_to_index, work_q):
     """Function to send index data to Solr. Takes a
     queue to poll for index data, a total of the items
-    to be indexed (for use with progess bar), and a work queue
+    to be indexed (for use with progress bar), and a work queue
     as a way of checking that all indexing is complete."""
 
     solr = SolrClient()
@@ -223,9 +223,7 @@ class Command(BaseCommand):
         # (need at least 1 page data process, no matter what was specified)
         self.data_feeders = []
         for i in range(max(1, kwargs["processes"] - 1)):
-            process = Process(
-                target=page_index_data, args=(self.work_q, self.page_data_q)
-            )
+            process = Process(target=page_index_data, args=(self.work_q, self.page_data_q))
             process.start()
             self.data_feeders.append(process)
 
@@ -254,13 +252,8 @@ class Command(BaseCommand):
         if self.verbosity >= self.v_normal:
             item_totals = []
             for item_type, total in self.get_solr_totals().items():
-                item_totals.append(
-                    "%d %s%s" % (total, item_type, "" if total == 1 else "s")
-                )
-            self.stdout.write(
-                "\nItems in Solr by item type: %s" % (", ".join(item_totals))
-            )
-        return
+                item_totals.append("%d %s%s" % (total, item_type, "" if total == 1 else "s"))
+            self.stdout.write("\nItems in Solr by item type: %s" % (", ".join(item_totals)))
 
     def end_processes(self):
         # make sure all processes are closed and joined

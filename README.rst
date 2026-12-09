@@ -42,12 +42,11 @@ Development instructions
 
 Initial setup and installation:
 
-- **recommended:** create and activate a python 3.11 virtual environment, perhaps with ``virtualenv`` or ``venv``
+- Install `uv <https://docs.astral.sh/uv/getting-started/installation/>`_ and sync the
+  project with its development dependencies. uv creates the ``.venv`` environment
+  using the Python version in ``.python-version``::
 
-- Use pip to install required python dependencies::
-
-   pip install -r requirements.txt
-   pip install -r dev-requirements.txt
+   uv sync
 
 - Copy sample local settings and configure for your environment::
 
@@ -55,7 +54,7 @@ Initial setup and installation:
 
 - Create a database, configure in local settings in the `DATABASES` dictionary, change `SECRET_KEY`, and run migrations::
 
-    python manage.py migrate
+    uv run python manage.py migrate
 
 - Create a new Solr configset from the files in ``solr_conf`` ::
 
@@ -71,12 +70,12 @@ Initial setup and installation:
   pairtree provided by rsync.  Configure the path in `local_settings.py`
   and then run::
 
-    python manage.py hathi_import
+    uv run python manage.py hathi_import
 
 - Then index the imported content into Solr::
 
-    python manage.py index -i work
-    python manage.py index_pages
+    uv run python manage.py index -i work
+    uv run python manage.py index_pages
 
 Frontend development setup:
 
@@ -101,12 +100,12 @@ Python unit tests are written with `pytest <http://doc.pytest.org/>`_ but use
 Django fixture loading and convenience testing methods when that makes
 things easier. To run them, first install development requirements::
 
-    pip install -r dev-requirements.txt
+    uv sync
 
-To run all python unit tests, use:  `pytest`
+To run all Python unit tests, use ``uv run pytest``.
 
 Some deprecation warnings for dependencies have been suppressed in
-pytest.ini; to see warnings, run with `pytest -Wd`.
+``pyproject.toml``; to see warnings, run ``uv run pytest -Wd``.
 
 Make sure you configure a test solr connection and set up an empty
 Solr core using the same instructions as for the development core.
@@ -125,7 +124,7 @@ them, you can use an ``npm`` command::
 
 Automated accessibility testing is also possible using `pa11y <https://github.com/pa11y/pa11y>`_
 and `pa11y-ci <https://github.com/pa11y/pa11y-ci>`_. To run accessibility tests,
-start the server with ``python manage.py runserver`` and then use ``npm``::
+start the server with ``uv run python manage.py runserver`` and then use ``npm``::
 
     npm run pa11y
 
@@ -155,19 +154,19 @@ Documentation
 -------------
 
 Documentation is generated using `sphinx <http://www.sphinx-doc.org/>`__
-To generate documentation them, first install development requirements::
+To generate documentation, first install development requirements::
 
-    pip install -r dev-requirements.txt
+    uv sync
 
 Then build documentation using the customized make file in the ``docs``
 directory::
 
     cd sphinx-docs
-    make html
+    uv run make html
 
 To check documentation coverage, run::
 
-    make html -b coverage
+    uv run make html -b coverage
 
 This will create a file under ``_build/coverage/python.txt`` listing any
 python classes or methods that are not documented. Note that sphinx can only

@@ -14,7 +14,7 @@ class ArchiveViewsSitemap(Sitemap):
 
     def location(self, obj):
         # generate url based on archives url names
-        return reverse("archive:{}".format(obj))
+        return reverse(f"archive:{obj}")
 
     def lastmod(self, obj):
         # both pages are modified based on changes to digitized works,

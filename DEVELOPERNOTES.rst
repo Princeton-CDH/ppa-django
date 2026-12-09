@@ -35,7 +35,7 @@ Install PostgreSQL via `brew <https://formulae.brew.sh/formula/postgresql@15>`::
 
     brew install postgresql@15
 
-Start PostgreSQL (or restart after an ugrade)::
+Start PostgreSQL (or restart after an upgrade)::
 
     brew services start postgresql@15
 
@@ -110,7 +110,7 @@ All full-text data
 ^^^^^^^^^^^^^^^^^^
 
 To get a full copy of all PPA data for development, use ``rsync`` to copy
-files from the data directory on one of the staging VMs.  The majority of 
+files from the data directory on one of the staging VMs.  The majority of
 the content is stored on an NFS mount point under ``/mnt/nfs/cdh/prosody/data/``:
 
 - ``ht_text_pd``: HathiTrust pairtree data for PPA volumes
@@ -210,8 +210,8 @@ Import command::
 Verification steps
 ^^^^^^^^^^^^^^^^^
 
-The easiest way to check the data imported into your local database is 
-by using the Django Admin web interface. 
+The easiest way to check the data imported into your local database is
+by using the Django Admin web interface.
 
 - Start the development server: ``python manage.py runserver``
 - Create user account if needed: ``python manage.py createcasuser --admin netid``

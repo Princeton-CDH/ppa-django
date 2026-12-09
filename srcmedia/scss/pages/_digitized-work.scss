@@ -1,10 +1,10 @@
 #digitized-work {
     padding-top: 100px;
-    
+
     .container:not(.message) {
         @include wide-container;
     }
-    
+
     .meta {
         position: relative;
         padding: 0 1rem;
@@ -23,7 +23,7 @@
 
             @media (min-width: $tablet) { left: 25px; }
             @media (min-width: 1280px) { top: 0; }
-            
+
             &[aria-label=article] {
                 @media (min-width: 1280px) { left: -80px; }
             }
@@ -52,7 +52,7 @@
         td {
             border: 0;
         }
-    
+
         th {
             padding: 1rem 0;
             vertical-align: top;

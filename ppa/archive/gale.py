@@ -77,7 +77,7 @@ class GaleAPI:
     If **TECHNICAL_CONTACT** is configured in Django settings, it will
     be included in request headers when making API calls.
 
-    Implemented as a singleton; instanciating the class will return the
+    Implemented as a singleton; instantiating the class will return the
     same shared instance every time.
     """
 
@@ -102,7 +102,7 @@ class GaleAPI:
 
     def __init__(self):
         # Prevent re-initialization for singleton to ensure Auth header persist across instantiations
-        if hasattr(self, 'session'):
+        if hasattr(self, "session"):
             return
 
         # NOTE: copied from hathi.py base api class; should be generalized
@@ -136,7 +136,7 @@ class GaleAPI:
         # Add Basic Auth header (required as of April 2026).
         # Gale uses a non-standard credential format: "location_id;secret" joined
         # with a semicolon rather than the standard colon separator, so we encode manually
-        auth_b64 = base64.b64encode(f"{self.username};{secret}".encode('utf-8')).decode('utf-8')
+        auth_b64 = base64.b64encode(f"{self.username};{secret}".encode()).decode("utf-8")
         headers["Authorization"] = f"Basic {auth_b64}"
 
         # include technical contact as From header, if set
@@ -145,9 +145,7 @@ class GaleAPI:
             headers["From"] = tech_contact
         self.session.headers.update(headers)
 
-    def _make_request(
-        self, url, params=None, requires_api_key=True, stream=False, retry=0
-    ):
+    def _make_request(self, url, params=None, requires_api_key=True, stream=False, retry=0):
         """Make a GET request with the configured session. Takes a url
         relative to :attr:`api_root`, optional dictionary of parameters for the request,
         and flags to indicate if the request needs an API key, should be streamed,
@@ -163,7 +161,7 @@ class GaleAPI:
         if params:
             rqst_opts["params"] = params.copy()
 
-        # add api key to parameters if neded for this request
+        # add api key to parameters if needed for this request
         if requires_api_key:
             if "params" not in rqst_opts:
                 rqst_opts["params"] = {}
@@ -347,8 +345,7 @@ def get_marc_record(marc_id):
             reader = pymarc.MARCReader(marcfile, to_unicode=True, file_encoding="utf-8")
             record = [rec for rec in reader][0]
             logger.debug(
-                "Loaded MARC record for %s in %.5fs"
-                % (marc_id, time.time() - start_time)
+                "Loaded MARC record for %s in %.5fs" % (marc_id, time.time() - start_time)
             )
     except storage_exceptions.PartNotFoundException:
         raise MARCRecordNotFound(marc_id)

@@ -1,15 +1,14 @@
-"""PPA URL Configuration
+"""PPA URL Configuration"""
 
-"""
 from django.conf import settings
 from django.conf.urls.static import serve
 from django.contrib import admin
 from django.urls import include, path, re_path
 from django.views.generic.base import RedirectView, TemplateView
+from wagtail import urls as wagtail_urls
 from wagtail.admin import urls as wagtailadmin_urls
 from wagtail.contrib.sitemaps import Sitemap
 from wagtail.contrib.sitemaps import views as sitemap_views
-from wagtail import urls as wagtail_urls
 from wagtail.documents import urls as wagtaildocs_urls
 
 from ppa.archive.sitemaps import ArchiveViewsSitemap, DigitizedWorkSitemap

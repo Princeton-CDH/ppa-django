@@ -1,8 +1,7 @@
-from django.urls import re_path
 from django.contrib import admin
 from django.db.models import Count
 from django.http import HttpResponseRedirect
-from django.urls import reverse
+from django.urls import re_path, reverse
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from import_export import fields, resources
@@ -15,8 +14,8 @@ from ppa.archive.models import (
     DigitizedWork,
     ProtectedWorkFieldFlags,
 )
+from ppa.archive.templatetags.ppa_tags import gale_page_url, hathi_page_url
 from ppa.archive.views import ImportView
-from ppa.archive.templatetags.ppa_tags import hathi_page_url, gale_page_url
 
 
 # import/export resource
@@ -189,15 +188,13 @@ class DigitizedWorkAdmin(ExportActionMixin, ExportMixin, admin.ModelAdmin):
             if obj.source == DigitizedWork.GALE:
                 # gale page url method requires source url
                 source_url = gale_page_url(obj.source_url, obj.first_page_digital)
-        return mark_safe(
-            '<a href="%s" target="_blank">%s</a>' % (source_url, obj.source_id)
-        )
+        return mark_safe('<a href="%s" target="_blank">%s</a>' % (source_url, obj.source_id))
 
     source_link.short_description = "Source id"
     source_link.admin_order_field = "source_id"
 
     def change_view(self, request, object_id, form_url="", extra_context=None):
-        # customize behavior when copying a record and saving as new
+        """Customize behavior when copying a record and saving as new."""
         if request.POST.get("_saveasnew"):
             # if source is unset, this means we are loading the "save as new"
             # form for a hathitrust record
@@ -212,9 +209,7 @@ class DigitizedWorkAdmin(ExportActionMixin, ExportMixin, admin.ModelAdmin):
                 post_params["source_url"] = instance.source_url
                 post_params["record_id"] = instance.record_id
                 # copy protected wield flags in simple string format
-                post_params[
-                    "protected_fields"
-                ] = instance.protected_fields.to_simple_str()
+                post_params["protected_fields"] = instance.protected_fields.to_simple_str()
 
                 # clear out fields that should be changed when excerpting
                 clear_fields = [
@@ -271,7 +266,7 @@ class DigitizedWorkAdmin(ExportActionMixin, ExportMixin, admin.ModelAdmin):
         # model's save method is called. See the doc string for save_related
         # at https://docs.djangoproject.com/en/1.11/_modules/django/contrib/admin/options/#ModelAdmin.save_related
 
-        super(DigitizedWorkAdmin, self).save_related(request, form, formsets, change)
+        super().save_related(request, form, formsets, change)
         digwork = DigitizedWork.objects.get(id=form.instance.pk)
         digwork.index()
 
@@ -289,9 +284,7 @@ class DigitizedWorkAdmin(ExportActionMixin, ExportMixin, admin.ModelAdmin):
         request.session["collection-add-ids"] = selected
         return HttpResponseRedirect(reverse("archive:add-to-collection"))
 
-    add_works_to_collection.short_description = (
-        "Add selected digitized works to collections"
-    )
+    add_works_to_collection.short_description = "Add selected digitized works to collections"
     add_works_to_collection.allowed_permissions = ("change",)
 
     def suppress_works(self, request, queryset):
@@ -308,8 +301,7 @@ class DigitizedWorkAdmin(ExportActionMixin, ExportMixin, admin.ModelAdmin):
         if ids_to_suppress:
             solr = SolrClient()
             solr.update.delete_by_query(
-                "source_id:(%s)"
-                % " OR ".join(['"%s"' % val for val in ids_to_suppress])
+                "source_id:(%s)" % " OR ".join(['"%s"' % val for val in ids_to_suppress])
             )
         # report on what was done, including any skipped
         skipped = ""
@@ -326,7 +318,7 @@ class DigitizedWorkAdmin(ExportActionMixin, ExportMixin, admin.ModelAdmin):
 
     def get_urls(self):
         """Add url for import admin form"""
-        urls = super(DigitizedWorkAdmin, self).get_urls()
+        urls = super().get_urls()
         my_urls = [
             re_path(
                 r"^import/$",

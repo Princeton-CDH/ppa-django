@@ -79,7 +79,9 @@ def test_hathi_page_url():
 
 
 def test_gale_page_url():
-    source_url = "https://link.gale.com/apps/doc/CW0123455/ECCO?u=abc123&sid=gale_api&xid=1605fa6c"
+    source_url = (
+        "https://link.gale.com/apps/doc/CW0123455/ECCO?u=abc123&sid=gale_api&xid=1605fa6c"
+    )
     order = 248
     gale_url = gale_page_url(source_url, order)
     # Verify page parameter is appended to existing URL
@@ -121,9 +123,7 @@ def test_coins_data_full_work():
 
     # Mock Django request context for URL generation
     mock_request = Mock()
-    mock_request.build_absolute_uri.return_value = (
-        "http://testserver/archive/detail/test123/"
-    )
+    mock_request.build_absolute_uri.return_value = "http://testserver/archive/detail/test123/"
     context = {"request": mock_request}
 
     with patch("django.urls.reverse") as mock_reverse:
@@ -162,9 +162,7 @@ def test_coins_data_excerpt():
     mock_work.source_id = "test123"
 
     mock_request = Mock()
-    mock_request.build_absolute_uri.return_value = (
-        "http://testserver/archive/detail/test123/"
-    )
+    mock_request.build_absolute_uri.return_value = "http://testserver/archive/detail/test123/"
     context = {"request": mock_request}
 
     with patch("django.urls.reverse") as mock_reverse:
@@ -204,9 +202,7 @@ def test_coins_data_article():
     mock_work.source_id = "test123"
 
     mock_request = Mock()
-    mock_request.build_absolute_uri.return_value = (
-        "http://testserver/archive/detail/test123/"
-    )
+    mock_request.build_absolute_uri.return_value = "http://testserver/archive/detail/test123/"
     context = {"request": mock_request}
 
     with patch("django.urls.reverse") as mock_reverse:
@@ -247,9 +243,7 @@ def test_coins_data_solr_object_excerpt():
     mock_item.source_id = "test123"
 
     mock_request = Mock()
-    mock_request.build_absolute_uri.return_value = (
-        "http://testserver/archive/detail/test123/"
-    )
+    mock_request.build_absolute_uri.return_value = "http://testserver/archive/detail/test123/"
     context = {"request": mock_request}
 
     with patch("django.urls.reverse") as mock_reverse:
@@ -282,9 +276,7 @@ def test_coins_data_dictionary():
     }
 
     mock_request = Mock()
-    mock_request.build_absolute_uri.return_value = (
-        "http://testserver/archive/detail/test123/"
-    )
+    mock_request.build_absolute_uri.return_value = "http://testserver/archive/detail/test123/"
     context = {"request": mock_request}
 
     with patch("django.urls.reverse") as mock_reverse:
@@ -317,9 +309,7 @@ def test_coins_encode():
 
     # Verify URL encoding of special characters
     assert "Test+%26+Title" in str(result)  # & encoded as %26, space as +
-    assert "http%3A%2F%2Fexample.com%2Ftest%3Fparam%3Dvalue" in str(
-        result
-    )  # URL encoded
+    assert "http%3A%2F%2Fexample.com%2Ftest%3Fparam%3Dvalue" in str(result)  # URL encoded
 
     # Verify HTML entity encoding for parameter separation
     assert "&amp;" in str(result)  # & encoded as &amp; for HTML
@@ -352,9 +342,7 @@ def test_coins_data_raw_solr_fields():
     mock_item.last_page = None
 
     mock_request = Mock()
-    mock_request.build_absolute_uri.return_value = (
-        "http://testserver/archive/detail/test123/"
-    )
+    mock_request.build_absolute_uri.return_value = "http://testserver/archive/detail/test123/"
     context = {"request": mock_request}
 
     with patch("django.urls.reverse") as mock_reverse:
@@ -389,9 +377,7 @@ def test_coins_data_mixed_field_names():
     mock_item.source_id = "test123"
 
     mock_request = Mock()
-    mock_request.build_absolute_uri.return_value = (
-        "http://testserver/archive/detail/test123/"
-    )
+    mock_request.build_absolute_uri.return_value = "http://testserver/archive/detail/test123/"
     context = {"request": mock_request}
 
     with patch("django.urls.reverse") as mock_reverse:

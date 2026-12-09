@@ -61,9 +61,7 @@ class ArchiveSearchQuerySet(AliasedSolrQuerySet):
         # from Solr for search page; values provide an aliased name if
         # it should be different than solr index field.
         # use alias if one is set, otherwise use field name
-        self.field_aliases = {
-            self.aliases.get(key, key): key for key in self.return_fields
-        }
+        self.field_aliases = {self.aliases.get(key, key): key for key in self.return_fields}
         self._workq = SolrQuerySet()
         super().__init__(solr=solr)
 
@@ -71,9 +69,7 @@ class ArchiveSearchQuerySet(AliasedSolrQuerySet):
         """Add filters to the work query"""
         # filter out empty values to simplify view logic
         # for checking whether query terms are present
-        kwargs = dict(
-            (opt, val) for opt, val in kwargs.items() if val not in [None, ""]
-        )
+        kwargs = dict((opt, val) for opt, val in kwargs.items() if val not in [None, ""])
         if args or kwargs:
             self._workq = self._workq.filter(*args, **kwargs)
 
@@ -146,8 +142,7 @@ class ArchiveSearchQuerySet(AliasedSolrQuerySet):
 
         # search across keyword qf fields OR find works with pages that match
         keyword_query = (
-            "((%s) OR ({!join from=group_id_s to=id v=$content_query}))"
-            % self._keyword_search
+            "((%s) OR ({!join from=group_id_s to=id v=$content_query}))" % self._keyword_search
         )
         # by default, set combined query to keyword query (= no work filters)
         combined_query = keyword_query
@@ -159,9 +154,9 @@ class ArchiveSearchQuerySet(AliasedSolrQuerySet):
             work_query = "(%s)" % " AND ".join(self._workq.filter_qs)
             # find works based on filter query but also restrict pages to those
             # that match works with these filters
-            combined_query = (
-                "(%s) AND (%s OR {!join from=id to=group_id_s v=$work_query})"
-                % (keyword_query, work_query)
+            combined_query = "(%s) AND (%s OR {!join from=id to=group_id_s v=$work_query})" % (
+                keyword_query,
+                work_query,
             )
             # pass combined workfilter query as a raw query parameter
             qs_copy = qs_copy.raw_query_parameters(work_query=work_query)

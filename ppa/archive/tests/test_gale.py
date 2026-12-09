@@ -107,7 +107,7 @@ class TestGaleAPI(TestCase):
 
             # Verify correct encoding (username is used as location_id)
             expected_string = "test_username;test_secret_key_12345"
-            expected_b64 = base64.b64encode(expected_string.encode('utf-8')).decode('utf-8')
+            expected_b64 = base64.b64encode(expected_string.encode("utf-8")).decode("utf-8")
             assert auth_header == f"Basic {expected_b64}"
 
     def test_init_basic_auth_missing_config(self, mockrequests):
@@ -117,9 +117,9 @@ class TestGaleAPI(TestCase):
 
         # Missing both settings - should raise ImproperlyConfigured
         with override_settings():
-            if hasattr(settings, 'GALE_API_USERNAME'):
+            if hasattr(settings, "GALE_API_USERNAME"):
                 del settings.GALE_API_USERNAME
-            if hasattr(settings, 'GALE_API_SECRET'):
+            if hasattr(settings, "GALE_API_SECRET"):
                 del settings.GALE_API_SECRET
             gale.GaleAPI.instance = None
             with pytest.raises(ImproperlyConfigured):
@@ -127,7 +127,7 @@ class TestGaleAPI(TestCase):
 
         # Only username configured - should raise ImproperlyConfigured
         with override_settings(GALE_API_USERNAME="test_username"):
-            if hasattr(settings, 'GALE_API_SECRET'):
+            if hasattr(settings, "GALE_API_SECRET"):
                 del settings.GALE_API_SECRET
             gale.GaleAPI.instance = None
             with pytest.raises(ImproperlyConfigured):
@@ -135,7 +135,7 @@ class TestGaleAPI(TestCase):
 
         # Only secret configured - should raise ImproperlyConfigured
         with override_settings(GALE_API_SECRET="test_secret_key_12345"):
-            if hasattr(settings, 'GALE_API_USERNAME'):
+            if hasattr(settings, "GALE_API_USERNAME"):
                 del settings.GALE_API_USERNAME
             gale.GaleAPI.instance = None
             with pytest.raises(ImproperlyConfigured):
@@ -185,15 +185,11 @@ class TestGaleAPI(TestCase):
         # mock successful request (no streaming or api key)
         gale_api.session.get.return_value.status_code = requests.codes.ok
         resp = gale_api._make_request("foo", requires_api_key=False)
-        gale_api.session.get.assert_called_with(
-            "%s/foo" % gale_api.api_root, stream=False
-        )
+        gale_api.session.get.assert_called_with("%s/foo" % gale_api.api_root, stream=False)
         assert resp == gale_api.session.get.return_value
         # with streaming option
         gale_api._make_request("foo", requires_api_key=False, stream=True)
-        gale_api.session.get.assert_called_with(
-            "%s/foo" % gale_api.api_root, stream=True
-        )
+        gale_api.session.get.assert_called_with("%s/foo" % gale_api.api_root, stream=True)
         # request with api key
         gale_api._api_key = "testkey"  # set a test api key
         gale_api._make_request("foo")
@@ -315,9 +311,7 @@ class TestGaleAPI(TestCase):
         gale_api.session.reset_mock()
         gale_api.session.get.side_effect = [unauth_response, ok_response]
         with pytest.raises(gale.GaleUnauthorized):
-            gale_api._make_request(
-                "foo", requires_api_key=True, retry=gale_api.max_retries
-            )
+            gale_api._make_request("foo", requires_api_key=True, retry=gale_api.max_retries)
         # should not get a new key; should only make the request once
         mock_get_api_key.assert_not_called()
         assert gale_api.session.get.call_count == 1

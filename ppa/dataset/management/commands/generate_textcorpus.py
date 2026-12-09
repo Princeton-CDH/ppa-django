@@ -56,9 +56,8 @@ from django.core.management.base import CommandError
 from parasolr.django import SolrQuerySet
 from progressbar import progressbar
 
-
-from ppa.archive.models import DigitizedWork
 from ppa.archive.management.commands import index_pages
+from ppa.archive.models import DigitizedWork
 from ppa.archive.solr import PageSearchQuerySet
 
 DEFAULT_BATCH_SIZE = 10000
@@ -75,7 +74,7 @@ class Command(index_pages.Command):
     Custom manage command to generate a text corpus from text indexed in Solr.
     """
 
-    # extends index pages command to re-use logic for checking
+    # extends index pages command to reuse logic for checking
     # page count discrepancies between db and Solr index
 
     #: normal verbosity level
@@ -228,11 +227,7 @@ class Command(index_pages.Command):
         batch_iterator = (
             result
             for step in range(0, total, self.batch_size)
-            for result in qset[
-                step : (step + self.batch_size)
-                if (step + self.batch_size) < total
-                else total
-            ]
+            for result in qset[step : min(total, step + self.batch_size)]
         )
 
         # if progress bar is enabled, wrap the generator
@@ -249,15 +244,12 @@ class Command(index_pages.Command):
         Returns a generator of dictionaries with work-level metadata.
         """
         # sort by id (index id = source id + first page), to match previous implementation
-        for digwork in DigitizedWork.items_to_index().order_by(
-            "source_id", "pages_orig"
-        ):
+        for digwork in DigitizedWork.items_to_index().order_by("source_id", "pages_orig"):
             # use Solr index data as starting point
             work_data = digwork.index_data()
             # rename index data fields to output field names
             work_data = {
-                self.work_indexdata_rename.get(key, key): val
-                for key, val in work_data.items()
+                self.work_indexdata_rename.get(key, key): val for key, val in work_data.items()
             }
             work_data.update(
                 {
@@ -277,9 +269,7 @@ class Command(index_pages.Command):
 
             # create a new dict based on defined field order; exclude empty values
             work_data = {
-                field: work_data[field]
-                for field in self.work_fields
-                if work_data.get(field)
+                field: work_data[field] for field in self.work_fields if work_data.get(field)
             }
 
             yield work_data

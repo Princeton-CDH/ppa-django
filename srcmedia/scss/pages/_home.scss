@@ -14,12 +14,12 @@
             width: 1140px;
         }
     }
-    
+
     .intro {
         text-align: left;
         font-size: 1.2rem;
         margin-bottom: 3rem;
-        
+
         @media (min-width: $tablet) {
             font-size: 1.5rem;
         }
@@ -120,7 +120,7 @@
             margin-top: 0;
         }
     }
-    
+
     .about-header ~ .description {
         font-size: 1.25rem;
         line-height: normal;
@@ -139,7 +139,7 @@
             padding: 1rem 0;
         }
     }
-    
+
     .collections-link {
         display: inline-block;
         border-bottom: 2px solid $french-blue;
@@ -149,7 +149,7 @@
         @media (min-width: $tablet) {
             margin: 2rem 0;
         }
-        
+
         .header {
             color: $french-blue;
             font-family: $pageFont;

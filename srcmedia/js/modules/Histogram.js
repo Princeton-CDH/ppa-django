@@ -7,7 +7,7 @@ export default class Histogram {
      * observable for the underlying data that will redraw when updated. Looks for
      * child elements .min-date and .max-date to show minimum and maximum dates
      * in the data.
-     * 
+     *
      * @param {any} selector CSS selector
      */
     constructor(selector, options) {
@@ -24,8 +24,8 @@ export default class Histogram {
     }
 
     /**
-     * Allows the data to be passed in externally as an object. 
-     * 
+     * Allows the data to be passed in externally as an object.
+     *
      * @param {Object} data start, end, and gap values with counts object
      */
     update({ start, end, gap, counts }) {
@@ -37,7 +37,7 @@ export default class Histogram {
     /**
      * Receives an updated copy of the data every time data changes and uses
      * it to render the histogram visualization.
-     * 
+     *
      * @param {Object} counts key-value map of histogram data points
      */
     render(counts) {

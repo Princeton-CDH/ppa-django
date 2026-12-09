@@ -5,8 +5,8 @@ import pytest
 from django.contrib.admin.models import CHANGE, LogEntry
 from django.core.management import call_command
 
-from ppa.archive.models import DigitizedWork
 from ppa.archive.management.commands import adjust_excerpts
+from ppa.archive.models import DigitizedWork
 
 
 @pytest.mark.django_db

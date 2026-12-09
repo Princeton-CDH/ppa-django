@@ -1,55 +1,66 @@
 name: sphinx docs
-
 on:
   push: # run on push to main and PR
     branches:
       - main
   pull_request:
-
+permissions: {}
 env:
   DJANGO_ENV: docs
-
 jobs:
   docs:
     name: sphinx documentation
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        # uses .python-version to determine python version
-
-      # We base the python cache on the hash of all requirements files, so that
-      # if any change, the cache is invalidated.
-      - name: Cache pip
-        uses: actions/cache@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: ~/.cache/pip
-          key: pip-${{ hashFiles('requirements/*.txt') }}
-          restore-keys: |
-            pip-${{ hashFiles('requirements/*.txt') }}
-            pip-
-
+          persist-credentials: false
+      # uv reads .python-version automatically.
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            .python-version
+            pyproject.toml
+            uv.lock
       - name: Install dependencies
-        run: pip install -r dev-requirements.txt
-
+        run: uv sync
       - name: Setup local_settings.py
-        run: python -c "import uuid; print('SECRET_KEY = \'%s\'' % uuid.uuid4())" >> ppa/settings/local_settings.py
-
+        run: uv run --no-sync python -c "import uuid; print('SECRET_KEY = \'%s\'' % uuid.uuid4())" >> ppa/settings/local_settings.py
       - name: Build Sphinx docs
-        run: cd sphinx-docs && make -b coverage html
-
+        working-directory: sphinx-docs
+        run: uv run --no-sync make coverage html
       # for pull requests, exit with error if documentation coverage is incomplete
       - name: Report on documentation coverage
         if: ${{ github.event_name == 'pull_request' }}
-        run: if [[ $((`grep ppa _build/coverage/python.txt | grep -v 100 | wc -l`)) -eq 0 ]] ; then echo "Documentation coverage complete"; else cat sphinx-docs/_build/coverage/python.txt && exit 1; fi
-
-      # when building on push to main, publish the built docs
-      - name: Deploy built docs to github pages
+        run: if [[ $((`grep ppa sphinx-docs/_build/coverage/python.txt | grep -v 100 | wc -l`)) -eq 0 ]] ; then echo "Documentation coverage complete"; else cat sphinx-docs/_build/coverage/python.txt && exit 1; fi
+      - name: Upload built docs
         if: ${{ github.event_name == 'push' }}
-        uses: peaceiris/actions-gh-pages@v3
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: sphinx-html
+          path: ./sphinx-docs/_build/html
+          include-hidden-files: true
+          if-no-files-found: error
+  publish:
+    name: Publish Sphinx documentation
+    if: ${{ github.event_name == 'push' }}
+    needs: docs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # Push the built site to the gh-pages branch.
+    steps:
+      - name: Download built docs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: sphinx-html
+          path: ./sphinx-docs/_build/html
+      - name: Deploy built docs to github pages
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./sphinx-docs/_build/html

@@ -4,7 +4,7 @@ import requests
 from django.contrib import messages
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.core.exceptions import MultipleObjectsReturned, ValidationError
-from django.core.paginator import Paginator, PageNotAnInteger, EmptyPage
+from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.http import (
     Http404,
     HttpResponsePermanentRedirect,
@@ -66,6 +66,10 @@ class DigitizedWorkListView(AjaxTemplateMixin, SolrLastModifiedMixin, ListView):
     query = None
 
     def get(self, *args, **kwargs):
+        """Override default get to work around detect a bug that generated
+        aggregated of cluster params, which is not supported; if detected,
+        redirect to archive search. Otherwise process response normally.
+        """
         # a bug used to allow aggregation of multiple cluster params,
         # which is not supported; if detected, redirect to archive search
         cluster_param = self.request.GET.getlist("cluster")
@@ -75,7 +79,7 @@ class DigitizedWorkListView(AjaxTemplateMixin, SolrLastModifiedMixin, ListView):
             return response
 
         # otherwise, process response normally
-        return super(DigitizedWorkListView, self).get(*args, **kwargs)
+        return super().get(*args, **kwargs)
 
     def paginate_queryset(self, queryset, page_size):
         """Graceful paginate_queryset override to handle non-numeric inputs.
@@ -146,9 +150,7 @@ class DigitizedWorkListView(AjaxTemplateMixin, SolrLastModifiedMixin, ListView):
                 if len(collections) < len(self.form.fields["collections"].choices):
                     # add quotes so solr will treat as exact phrase
                     # for multiword collection names
-                    solr_q.work_filter(
-                        collections_exact__in=['"%s"' % c for c in collections]
-                    )
+                    solr_q.work_filter(collections_exact__in=['"%s"' % c for c in collections])
 
             # For collection exclusion logic to work properly, if no
             # collections are selected, no items should be returned.
@@ -165,7 +167,7 @@ class DigitizedWorkListView(AjaxTemplateMixin, SolrLastModifiedMixin, ListView):
             # range filter requested in search options
             start = end = None
             # if start or end is specified on the form, add a filter query
-            if range_facet in search_opts and search_opts[range_facet]:
+            if search_opts.get(range_facet):
                 start, end = search_opts[range_facet].split("-")
                 # find works restricted by range
                 solr_q.work_filter(**{"%s__range" % range_facet: (start, end)})
@@ -304,7 +306,7 @@ class DigitizedWorkListView(AjaxTemplateMixin, SolrLastModifiedMixin, ListView):
 
 class DigitizedWorkDetailView(AjaxTemplateMixin, SolrLastModifiedMixin, DetailView):
     """Display details for a single digitized work. If a work has been
-    surpressed, returns a 410 Gone response."""
+    suppressed, returns a 410 Gone response."""
 
     ajax_template_name = "archive/snippets/results_within_list.html"
     model = DigitizedWork
@@ -329,9 +331,7 @@ class DigitizedWorkDetailView(AjaxTemplateMixin, SolrLastModifiedMixin, DetailVi
 
     def get_queryset(self):
         # get default queryset and filter by source id
-        source_qs = (
-            super().get_queryset().filter(source_id=self.kwargs.get("source_id"))
-        )
+        source_qs = super().get_queryset().filter(source_id=self.kwargs.get("source_id"))
         start_page = self.kwargs.get("start_page")
         # if start page is specified, filter to get the correct excerpt
         if start_page:
@@ -384,9 +384,7 @@ class DigitizedWorkDetailView(AjaxTemplateMixin, SolrLastModifiedMixin, DetailVi
         if digwork.is_suppressed:
             return context
 
-        context.update(
-            {"page_title": digwork.title, "page_description": digwork.public_notes}
-        )
+        context.update({"page_title": digwork.title, "page_description": digwork.public_notes})
 
         # pull in the query if it exists to use
         query = self.request.GET.get("query", "")
@@ -416,9 +414,7 @@ class DigitizedWorkDetailView(AjaxTemplateMixin, SolrLastModifiedMixin, DetailVi
                 current_page = paginator.page(page_num)
                 paged_result = current_page.object_list
                 # don't try to get highlights if there are no results
-                highlights = (
-                    paged_result.get_highlighting() if paged_result.count() else {}
-                )
+                highlights = paged_result.get_highlighting() if paged_result.count() else {}
 
                 context.update(
                     {
@@ -488,9 +484,7 @@ class AddToCollection(PermissionRequiredMixin, ListView, FormView):
         # get ids from session if there are any
         ids = self.request.session.get("collection-add-ids", [])
         # if somehow a problematic non-pk is pushed, will be ignored in filter
-        digworks = DigitizedWork.objects.filter(id__in=ids if ids else []).order_by(
-            "id"
-        )
+        digworks = DigitizedWork.objects.filter(id__in=ids if ids else []).order_by("id")
         # revise the stored list in session to eliminate any pks
         # that don't exist
         self.request.session["collection-add-ids"] = list(
@@ -523,9 +517,7 @@ class AddToCollection(PermissionRequiredMixin, ListView, FormView):
             # create a success message to add to message framework stating
             # what happened
             num_works = digitized_works.count()
-            collections = ", ".join(
-                collection.name for collection in data["collections"]
-            )
+            collections = ", ".join(collection.name for collection in data["collections"])
             messages.success(
                 request,
                 "Successfully added %d works to: %s." % (num_works, collections),

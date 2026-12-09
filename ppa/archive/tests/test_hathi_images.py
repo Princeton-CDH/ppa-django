@@ -1,11 +1,9 @@
+import signal
 from io import StringIO
-from unittest.mock import Mock, call, patch
+from unittest.mock import Mock, patch
 
 import pytest
-import requests
-import signal
 
-from ppa.archive.templatetags.ppa_tags import page_image_url
 from ppa.archive.management.commands import hathi_images
 
 
@@ -83,21 +81,21 @@ class TestDownloadStats:
         stats_b.full["skip"] = 1
         stats_b.thumbnail["fetch"] = 3
         stats_b.thumbnail["skip"] = 2
-        self.check_stats(stats_b, 5, 1, 3, 2 )
+        self.check_stats(stats_b, 5, 1, 3, 2)
 
         stats_a.update(stats_b)
         self.check_stats(stats_a, 5, 1, 3, 2)
-        self.check_stats(stats_b, 5, 1, 3, 2 )
+        self.check_stats(stats_b, 5, 1, 3, 2)
 
         stats_a.update(stats_b)
         self.check_stats(stats_a, 10, 2, 6, 4)
-        self.check_stats(stats_b, 5, 1, 3, 2 )
+        self.check_stats(stats_b, 5, 1, 3, 2)
 
     def test_report(self):
         stats = hathi_images.DownloadStats()
         assert stats.get_report() == "No actions taken"
 
-        # Only actions that have occurred are reported 
+        # Only actions that have occurred are reported
         stats.full["fetch"] = 5
         report = "Fetched: 5 images & 0 thumbnails"
         assert stats.get_report() == report
@@ -117,7 +115,7 @@ class TestHathiImagesCommand:
     def test_interrupt_handler(self, mock_signal):
         stdout = StringIO()
         cmd = hathi_images.Command(stdout=stdout)
-        
+
         cmd.interrupt_handler(signal.SIGINT, "frame")
         mock_signal.assert_called_once_with(signal.SIGINT, signal.SIG_DFL)
         assert cmd.interrupted
@@ -129,7 +127,7 @@ class TestHathiImagesCommand:
     @patch("requests.get")
     def test_download_image(self, mock_get, tmp_path):
         cmd = hathi_images.Command()
-        
+
         # Not ok status
         mock_get.return_value = Mock(status_code=503)
         result = cmd.download_image("page_url", "out_file")

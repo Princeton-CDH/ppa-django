@@ -34,7 +34,6 @@ Example usage::
 
 """
 
-
 import logging
 import os
 import time
@@ -200,9 +199,7 @@ class Command(BaseCommand):
                     logger.debug(
                         f"Initializing pair tree in ({ht_data_dir}) [prefix={prefix}]"
                     )
-                    hathi_ptree = pairtree_client.PairtreeStorageClient(
-                        prefix, ht_data_dir
-                    )
+                    hathi_ptree = pairtree_client.PairtreeStorageClient(prefix, ht_data_dir)
                     # store initialized pairtree client by prefix for later use
                     self.hathi_pairtree[prefix] = hathi_ptree
 
@@ -213,7 +210,7 @@ class Command(BaseCommand):
         self.initialize_pairtrees()
         for prefix, hathi_ptree in self.hathi_pairtree.items():
             for hathi_id in hathi_ptree.list_ids():
-                # NOTE: prefix should automatially be handled based on
+                # NOTE: prefix should automatically be handled based on
                 # pairtree_prefix, but python pairtree library doesn't
                 # yet include logic for that
                 yield "%s.%s" % (prefix, hathi_id)
@@ -267,8 +264,7 @@ class Command(BaseCommand):
             # local copy is newer than last source modification date
             if self.verbosity > self.v_normal:
                 self.stdout.write(
-                    "Source record last updated %s, no update needed"
-                    % digwork.updated.date()
+                    "Source record last updated %s, no update needed" % digwork.updated.date()
                 )
             # nothing to do; continue to next item
             self.stats["skipped"] += 1
@@ -277,8 +273,7 @@ class Command(BaseCommand):
             # report if record was changed and update not forced
             if not self.options["update"]:
                 self.stdout.write(
-                    "Source record last updated %s, update needed"
-                    % digwork.updated.date()
+                    "Source record last updated %s, update needed" % digwork.updated.date()
                 )
             # count the update
             self.stats["updated"] += 1

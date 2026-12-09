@@ -15,9 +15,7 @@ class TestHathiExcerptCommand:
     def test_load_collections(self):
         # create test collections
         collections = ["Grab bag", "Junk drawer"]
-        Collection.objects.bulk_create(
-            [Collection(name=value) for value in collections]
-        )
+        Collection.objects.bulk_create([Collection(name=value) for value in collections])
         cmd = hathi_excerpt.Command()
         cmd.load_collections()
         # collection lookup should be populated
@@ -58,9 +56,7 @@ class TestHathiExcerptCommand:
             cmd.load_csv(badpath)
         assert f"Error loading the specified CSV file: {badpath}" in str(err)
 
-    @patch(
-        "ppa.archive.models.DigitizedWork.index_items"
-    )  # don't index on page range change
+    @patch("ppa.archive.models.DigitizedWork.index_items")  # don't index on page range change
     def test_excerpt_existing_work(self, mock_index_items):
         source_id = "abc.13245089"
         # create test collections
@@ -167,7 +163,7 @@ class TestHathiExcerptCommand:
             "Public Notes": "PERIODICAL",
         }
         cmd.excerpt(excerpt_info)
-        # chould create a NEW work
+        # should create a NEW work
         excerpt = DigitizedWork.objects.get(
             source_id=source_id, item_type=DigitizedWork.EXCERPT
         )

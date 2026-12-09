@@ -2,9 +2,9 @@
 Code for working with EEBO-TCP (Text Creation Partnership) content.
 """
 
+import string
 from collections import namedtuple
 from pathlib import Path
-import string
 
 from django.conf import settings
 from neuxml import xmlmap
@@ -195,8 +195,8 @@ class Page(MixedText):
 
 # sometimes PB is nested but no content before it, e.g. A04254
 # <Q><PB REF="49"/>
-# L>Out through his cairt, quhair Eous vvas eik</L>
-# <L>VVith other thre, quhilk Phaëton had dravvin.</L></Q></P>
+# L>Out through his cairt, quhair Eous vvas eik</L>                 # codespell:ignore
+# <L>VVith other thre, quhilk Phaëton had dravvin.</L></Q></P>      # codespell:ignore
 
 # translation table for removing punctuation
 rm_punctuation = str.maketrans("", "", string.punctuation)
@@ -326,8 +326,7 @@ class QuotedPoem(MixedText):
                 # is a single letter
                 if outer_parent.tag == P5_TAG.gap:
                     if not (
-                        include_large_gaps
-                        or "1 letter" in outer_parent.get("extent", "")
+                        include_large_gaps or "1 letter" in outer_parent.get("extent", "")
                     ):
                         continue
 

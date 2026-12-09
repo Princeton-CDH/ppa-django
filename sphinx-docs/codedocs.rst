@@ -95,7 +95,7 @@ Dataset
     :members:
 
 Manage Commands
-^^^^^^^^^^^^^^^    
+^^^^^^^^^^^^^^^
 
 Generate Corpus
 ~~~~~~~~~~~~~~~

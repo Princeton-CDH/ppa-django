@@ -3,10 +3,10 @@ from unittest.mock import Mock
 
 import bleach
 from django.template.defaultfilters import striptags
-from django.test import SimpleTestCase, RequestFactory
+from django.test import RequestFactory, SimpleTestCase
 from django.urls import reverse
-from wagtail.models import Page, Site
 from wagtail.images.models import Image
+from wagtail.models import Page, Site
 from wagtail.rich_text import RichText
 from wagtail.test.utils import WagtailPageTestCase
 from wagtail.test.utils.form_data import nested_form_data, rich_text, streamfield
@@ -195,9 +195,7 @@ class TestContentPage(WagtailPageTestCase):
             == bleach.clean(
                 str(content_page.body[0]),
                 # omit 'a' from list of allowed tags
-                tags=list(
-                    (set(bleach.sanitizer.ALLOWED_TAGS) | set(["p"])) - set(["a"])
-                ),
+                tags=list((set(bleach.sanitizer.ALLOWED_TAGS) | set(["p"])) - set(["a"])),
                 strip=True,
             )[:200]
         )
@@ -212,8 +210,10 @@ class TestContentPage(WagtailPageTestCase):
                 ("captioned_image", {"image": '<img src="milton-example.png"/>'}),
                 (
                     "paragraph",
-                    RichText("<p>Prosody today means both the study of "
-                    'and <a href="#">pronunciation</a></p>'),
+                    RichText(
+                        "<p>Prosody today means both the study of "
+                        'and <a href="#">pronunciation</a></p>'
+                    ),
                 ),
                 ("paragraph", RichText("<p>More content here...</p>")),
             ],
@@ -224,9 +224,7 @@ class TestContentPage(WagtailPageTestCase):
             == bleach.clean(
                 str(content_page2.body[1]),
                 # omit 'a' from list of allowed tags
-                tags=list(
-                    (set(bleach.sanitizer.ALLOWED_TAGS) | set(["p"])) - set(["a"])
-                ),
+                tags=list((set(bleach.sanitizer.ALLOWED_TAGS) | set(["p"])) - set(["a"])),
                 strip=True,
             )[:200]
         )
@@ -247,15 +245,11 @@ class TestContentPage(WagtailPageTestCase):
         content_page = ContentPage(
             title="What is Prosody?", description="<p>A short intro to prosody.</p>"
         )
-        assert content_page.get_plaintext_description() == striptags(
-            content_page.description
-        )
+        assert content_page.get_plaintext_description() == striptags(content_page.description)
 
         # use search description when set
         content_page.search_description = "A different description for meta text."
-        assert (
-            content_page.get_plaintext_description() == content_page.search_description
-        )
+        assert content_page.get_plaintext_description() == content_page.search_description
 
     def test_template(self):
         # test fixture display
@@ -381,12 +375,8 @@ class TestCollectionPage(WagtailPageTestCase):
         self.assertContains(response, "1903")
         # - check collection search links
         archive_url = reverse("archive:list")
-        self.assertContains(
-            response, 'href="%s?collections=%s"' % (archive_url, coll1.pk)
-        )
-        self.assertContains(
-            response, 'href="%s?collections=%s"' % (archive_url, coll2.pk)
-        )
+        self.assertContains(response, 'href="%s?collections=%s"' % (archive_url, coll1.pk))
+        self.assertContains(response, 'href="%s?collections=%s"' % (archive_url, coll2.pk))
         # empty collection should not link
         self.assertNotContains(
             response, 'href="%s?collections=%s"' % (archive_url, empty_coll.pk)
@@ -457,7 +447,7 @@ class TestContributorPage(WagtailPageTestCase):
         self.assertContains(response, person_a.description)
         self.assertContains(response, person_a.project_role)
 
-        # board memeber name, description
+        # board member name, description
         self.assertContains(response, person_b.name)
         self.assertContains(response, person_b.description)
 
@@ -474,9 +464,7 @@ class TestImageWithCaption(SimpleTestCase):
         # NOTE: using "img" here instead of "image" means we're
         # not actually testing the image logic; but not clear how
         # to mock or use an image object in a test
-        html = block.render(
-            {"image": test_img, "alternative_text": alt_text, "style": "full"}
-        )
+        html = block.render({"image": test_img, "alternative_text": alt_text, "style": "full"})
         assert '<figure class="full">' in html
         assert '<img srcset="' in html
         assert 'alt="picture of a kitten" ' in html
@@ -490,9 +478,7 @@ class TestImageWithCaption(SimpleTestCase):
                 {"img": test_img, "alternative_text": alt_text, "caption": caption}
             )
         )
-        assert (
-            '<figcaption><div class="rich-text">%s</div></figcaption' % caption
-        ) in html
+        assert ('<figcaption><div class="rich-text">%s</div></figcaption' % caption) in html
 
 
 class TestSVGImageBlock(SimpleTestCase):

@@ -3,7 +3,7 @@ import { Subject } from 'rxjs'
 /**
  * Denotes a class that will keep a record of state changes as an observable
  * sequence, and allow that state to be updated externally.
- * 
+ *
  * We expect that the update() method will add the new state to the sequence,
  * as well as perform all changes necessary to reflect the new state.
  *

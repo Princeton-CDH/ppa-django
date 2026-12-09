@@ -1,24 +1,26 @@
 name: unit tests
-
 on:
   push: # run on every push or PR to any branch
   pull_request:
   schedule: # run automatically on main branch each Tuesday at 11am
     - cron: "0 16 * * 2"
-
+permissions: {}
 env:
   DJANGO_ENV: test
-
 jobs:
   js-unit:
     name: javascript unit tests
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
-      - uses: actions/cache@v4
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.npm
           key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
@@ -26,15 +28,16 @@ jobs:
             ${{ runner.os }}-node-
       - run: npm ci
       - run: npm run test:unit
-      - uses: codecov/codecov-action@v4
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
         with:
           flags: javascript
-
   python-unit:
     name: Python unit tests
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     services:
       db:
         image: postgres:15
@@ -50,50 +53,41 @@ jobs:
           - 8983:8983
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
-
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # use docker cp to copy the configset, then bash to set ownership to solr
       - name: Copy Solr configset to solr service
         run: |
-          docker cp solr_conf ${{ job.services.solr.id }}:/opt/solr/server/solr/configsets/ppa
-          docker exec --user root ${{ job.services.solr.id }} /bin/bash -c "chown -R solr:solr /opt/solr/server/solr/configsets/ppa"
-
+          docker cp solr_conf ${JOB_SERVICES_SOLR_ID}:/opt/solr/server/solr/configsets/ppa
+          docker exec --user root ${JOB_SERVICES_SOLR_ID} /bin/bash -c "chown -R solr:solr /opt/solr/server/solr/configsets/ppa"
+        env:
+          JOB_SERVICES_SOLR_ID: ${{ job.services.solr.id }}
       - name: Copy solr configsets to working solr directory
-        run: "docker exec -d ${{ job.services.solr.id }} cp -r /opt/solr/server/solr/configsets /var/solr/data"
-
-      # use python version for current build
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        # uses .python-version to determine python version
-
-      - name: Cache pip
-        uses: actions/cache@v4
+        run: "docker exec -d ${JOB_SERVICES_SOLR_ID} cp -r /opt/solr/server/solr/configsets /var/solr/data"
+        env:
+          JOB_SERVICES_SOLR_ID: ${{ job.services.solr.id }}
+      # uv reads .python-version automatically.
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          path: ~/.cache/pip
-          key: pip-${{ env.PYTHON_VERSION }}-${{ hashFiles('requirements.txt') }}
-          restore-keys: |
-            pip-${{ env.PYTHON_VERSION }}-${{ hashFiles('requirements.txt') }}
-            pip-${{ env.PYTHON_VERSION }}
-            pip-
-
+          enable-cache: true
+          cache-dependency-glob: |
+            .python-version
+            pyproject.toml
+            uv.lock
       - name: Install dependencies
-        run: |
-          pip install -r requirements.txt
-          pip install -r dev-requirements.txt
-
+        run: uv sync
       - name: Setup local_settings.py
-        run: python -c "import uuid; print('SECRET_KEY = \'%s\'' % uuid.uuid4())" >> ppa/settings/local_settings.py
-
+        run: uv run --no-sync python -c "import uuid; print('SECRET_KEY = \'%s\'' % uuid.uuid4())" >> ppa/settings/local_settings.py
       - name: Run pytest
-        run: pytest --cov=./ --cov-report=xml
-
+        run: uv run --no-sync pytest --cov=./ --cov-report=xml
       - name: Upload test coverage to Codecov
-        uses: codecov/codecov-action@v4
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
         with:
           flags: python
-
       # Set the color of the slack message used in the next step based on the
       # status of the build: "warning" for failure and "good" for success
       - name: Set Slack message color based on build status
@@ -101,12 +95,11 @@ jobs:
         env:
           JOB_STATUS: ${{ job.status }}
         run: echo "SLACK_COLOR=$(if [ "$JOB_STATUS" == "success" ]; then echo "good"; elif [ "$JOB_STATUS" == "failure" ]; then echo "danger"; else echo "warning"; fi)" >> $GITHUB_ENV
-
       # Send a message to slack to report the build status. The webhook is stored
       # at the organization level and available to all repositories. Only run on
       # scheduled builds & pushes, since PRs automatically report to Slack.
       - name: Report status to Slack
-        uses: rtCamp/action-slack-notify@master
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
         if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'push') }}
         continue-on-error: true
         env:

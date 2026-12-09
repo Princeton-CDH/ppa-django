@@ -8,7 +8,7 @@ include(
     "components/base.py",
     "components/debug.py",
     # optionally load environment-specific configuration
-    optional("environments/{0}.py".format(ENV)),
+    optional(f"environments/{ENV}.py"),
     # for now, local settings is required
     "local_settings.py",
 )

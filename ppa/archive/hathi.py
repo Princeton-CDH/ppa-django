@@ -1,6 +1,7 @@
 """
 Utilities for working with HathiTrust materials and APIs.
 """
+
 import io
 import logging
 import os.path
@@ -23,13 +24,9 @@ logger = logging.getLogger(__name__)
 class HathiItemNotFound(Exception):
     """Item not found in bibliographic or data API"""
 
-    pass
-
 
 class HathiItemForbidden(Exception):
     """Permission denied to access item in data API"""
-
-    pass
 
 
 class HathiBaseAPI:
@@ -147,7 +144,7 @@ class HathiBibliographicRecord:
                 return item
 
     def copy_last_updated(self, htid):
-        """Return last update date for a specificy copy identified by
+        """Return last update date for a specific copy identified by
         hathi id.  Returns as :class:`datetime.date`"""
         # get last update from copy details
         last_update = self.copy_details(htid)["lastUpdate"]
@@ -190,7 +187,7 @@ class StructMapPage(_METS):
          <METS:fptr FILEID="IMG00000001"/>
        <METS:file SIZE="1003" ID="HTML00000496" MIMETYPE="text/html" CREATED="2017-03-20T10:40:21Z"
          CHECKSUM="f0a326c10b2a6dc9ae5e3ede261c9897" SEQ="00000496" CHECKSUMTYPE="MD5">
-    """  # noqa: E501
+    """
 
     @cached_property
     def display_label(self):
@@ -308,9 +305,7 @@ class HathiObject:
             self.pairtree_client().delete_object(self.vol_id)
         except storage_exceptions.ObjectNotFoundException:
             # data is already gone; warn, but not an error
-            logger.warning(
-                "Pairtree deletion failed; object not found %s", self.hathi_id
-            )
+            logger.warning("Pairtree deletion failed; object not found %s", self.hathi_id)
 
     def _content_path(self, ext, ptree_client=None):
         """path to zipfile within the hathi contents for this work"""
@@ -324,9 +319,7 @@ class HathiObject:
         if not filepaths:
             # An error has occurred -- there is no zip file here in parts
             raise storage_exceptions.PartNotFoundException
-        return os.path.join(
-            pairtree_obj.id_to_dirpath(), self.content_dir, filepaths[0]
-        )
+        return os.path.join(pairtree_obj.id_to_dirpath(), self.content_dir, filepaths[0])
 
     def zipfile_path(self, ptree_client=None):
         """path to zipfile within the hathi contents for this work"""
@@ -344,7 +337,7 @@ class HathiObject:
         :raises: :class:`storage_exceptions.ObjectNotFoundException` if the
             object is not found in pairtree storage
         :raises: :class:`storage_exceptions.PartNotFoundException` if the
-            mets.xml flie is not found in pairtree storage for this object
+            mets.xml file is not found in pairtree storage for this object
         """
         return xmlmap.load_xmlobject_from_file(self.metsfile_path(), MinimalMETS)
 
@@ -390,7 +383,7 @@ class HathiObject:
                     # the METS references pages that are not present in the zip file;
                     # they are at the end of the document and don't have any
                     # page content, so log a warning but don't treat as an error
-                    logger.warn(
+                    logger.warning(
                         "Indexing %s pages: "
                         + "%s referenced in METS but not found in zip file",
                         self.hathi_id,

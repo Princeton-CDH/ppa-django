@@ -27,6 +27,7 @@ These are the supported collection abbreviations:
 - WL: Word Lists
 
 """
+
 import csv
 import logging
 from collections import Counter
@@ -89,11 +90,7 @@ class Command(BaseCommand):
             raise CommandError("A list of IDs or CSV file for is required for import")
 
         # error handling in case user forgets to specify csv file correctly
-        if (
-            "ids" in kwargs
-            and len(kwargs["ids"]) == 1
-            and kwargs["ids"][0].endswith(".csv")
-        ):
+        if "ids" in kwargs and len(kwargs["ids"]) == 1 and kwargs["ids"][0].endswith(".csv"):
             self.stdout.write(
                 self.style.WARNING(
                     "%s is not a valid id; did you forget to specify -c/--csv?"
@@ -126,7 +123,7 @@ class Command(BaseCommand):
             # load collections when importing from CSV
             self.load_collections()
 
-        # total is needed for progessbar (if we add it)
+        # total is needed for progressbar (if we add it)
         self.stats["total"] = len(to_import)
 
         # initialize importer and run pre-steps needed before importi
@@ -208,9 +205,7 @@ class Command(BaseCommand):
 
         # determine collection membership based on spreadsheet columns
         digwork_collections = [
-            collection
-            for code, collection in self.collections.items()
-            if kwargs.get(code)
+            collection for code, collection in self.collections.items() if kwargs.get(code)
         ]
 
         # translate item type in spreadsheet to digitized work item type code
@@ -231,9 +226,7 @@ class Command(BaseCommand):
         # check for marc record not found error
         if isinstance(self.importer.results[gale_id], MARCRecordNotFound):
             self.stats["no_marc"] += 1
-            self.stderr.write(
-                self.style.WARNING("MARC record not found for %s" % (gale_id))
-            )
+            self.stderr.write(self.style.WARNING("MARC record not found for %s" % (gale_id)))
 
         # if record was created successfully, update stats
         if digwork:

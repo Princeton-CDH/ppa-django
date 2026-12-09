@@ -29,7 +29,7 @@
 .dashboard .group-collapsible.collapse-closed .module {
     display: none;
 }
-.dashboard .group-collapsible.collapse-open, 
+.dashboard .group-collapsible.collapse-open,
 .dashboard .group-collapsible.collapse-closed:hover {
     border: 2px solid #d4d4d4 !important;
 }
@@ -54,7 +54,7 @@
     background-color: #c0e1ec;
     background-image: url('../img/icons/icon_fieldset_collapse-closed.png');
 }
-.dashboard .group-collapsible.collapse-closed h2.collapse-toggle:hover, 
+.dashboard .group-collapsible.collapse-closed h2.collapse-toggle:hover,
 .dashboard .group-collapsible.collapse-open h2.collapse-toggle {
     text-shadow: 1px 1px #bcdfeb;
     background-color: #c0e1ec;
@@ -109,20 +109,20 @@
     color: #444; font-size: 11px;
 }
 
-#content-related h3, #content-related-extended h3, 
+#content-related h3, #content-related-extended h3,
 #content-related h4, #content-related-extended h4 {
     padding: 5px 10px;
     font-size: 11px;
 }
 
-#content-related p, 
+#content-related p,
 #content-related-extended p {
     border-top: 1px solid #ddd;
     padding: 3px 10px 8px;
     color: #999; font-style: italic;
 }
 
-.module ul.menulist, 
+.module ul.menulist,
 .module ul.actionlist {
     margin: 0; padding: 0;
     border-top: 1px solid #ddd;
@@ -134,7 +134,7 @@
 ul.menulist li:last-child {
     border-bottom-color: #ddd;
 }
-ul.menulist:last-child li:last-child, 
+ul.menulist:last-child li:last-child,
 ul.actionlist:last-child li:last-child {
     margin-bottom: 5px;
     border-bottom: none;

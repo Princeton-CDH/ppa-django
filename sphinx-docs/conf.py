@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 #
 # Princeton Prosody Archive documentation build configuration file, created by
 # sphinx-quickstart on Wed Dec 20 14:58:08 2017.
@@ -28,7 +27,6 @@ sys.path.insert(0, os.path.abspath(".."))
 os.environ["DJANGO_SETTINGS_MODULE"] = "ppa.settings"
 django.setup()
 
-# ruff: noqa: E402
 from ppa import __version__
 
 # -- General configuration ------------------------------------------------

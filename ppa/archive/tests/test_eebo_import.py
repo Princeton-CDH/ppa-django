@@ -4,8 +4,8 @@ import pytest
 from django.core.management.base import CommandError
 from django.test import override_settings
 
-from ppa.archive.models import DigitizedWork
 from ppa.archive.management.commands import eebo_import
+from ppa.archive.models import DigitizedWork
 from ppa.archive.tests.test_models import FIXTURES_PATH
 
 

@@ -20,7 +20,7 @@ class PageSearchForm extends RxForm implements Reactive<PageSearchFormState>{
     /**
      * Serialize the form and submit it as a GET request to the form's endpoint,
      * passing the response to update().
-     * 
+     *
      * Also updates the browser history, saving the search.
      *
      * @returns {Promise<void>}

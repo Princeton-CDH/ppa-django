@@ -1,9 +1,8 @@
 import csv
 
 from django.core.management.base import BaseCommand
-from pairtree import storage_exceptions
-
 from intspan import intspan
+from pairtree import storage_exceptions
 
 from ppa.archive.models import DigitizedWork
 from ppa.archive.templatetags.ppa_tags import hathi_page_url

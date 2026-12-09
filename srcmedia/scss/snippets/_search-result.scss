@@ -29,12 +29,12 @@
     .title.column,
     .metadata.column {
         width: 100%;
-        
+
         @media (min-width: $tablet) {
             width: 50%;
         }
     }
-    
+
     .title.column {
         display: flex;
         flex-flow: row wrap;
@@ -88,12 +88,12 @@
             font-size: 1.25rem;
             font-family: $headerFont;
             color: $black;
-    
+
             @media (min-width: $tablet) {
                 font-size: 1.5rem;
             }
         }
-    
+
         .sub.header {
             font-weight: normal;
             font-style: italic;
@@ -120,12 +120,12 @@
             @media (min-width: $tablet) {
                 grid-template-columns: 3fr 2fr;
             }
-            
+
             .author,
             .publisher {
                 grid-column: 1;
             }
-    
+
             .pub-date,
             .volume,
             .score,
@@ -141,7 +141,7 @@
             dd {
                 margin: 0;
             }
-    
+
             .author dd,
             .pub-date dd {
                 font-size: 1.2rem;

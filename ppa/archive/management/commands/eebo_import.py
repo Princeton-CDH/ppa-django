@@ -16,13 +16,13 @@ Example usage::
 import csv
 from pathlib import Path
 
+import pymarc
 from django.conf import settings
 from django.contrib.admin.models import ADDITION, LogEntry
 from django.contrib.auth.models import User
 from django.contrib.contenttypes.models import ContentType
 from django.core.management.base import BaseCommand, CommandError
 from parasolr.django.signals import IndexableSignalHandler
-import pymarc
 
 from ppa.archive import eebo_tcp
 from ppa.archive.models import Collection, DigitizedWork
@@ -37,9 +37,7 @@ class Command(BaseCommand):
     verbosity = v_normal
 
     def add_arguments(self, parser):
-        parser.add_argument(
-            "csv", type=str, help="CSV file with EEBO-TCP items to import."
-        )
+        parser.add_argument("csv", type=str, help="CSV file with EEBO-TCP items to import.")
 
     def handle(self, *args, **kwargs):
         self.verbosity = kwargs.get("verbosity", self.v_normal)
@@ -49,17 +47,13 @@ class Command(BaseCommand):
 
         # make sure eebo data path is configured in django settings
         if not getattr(settings, "EEBO_DATA", None):
-            raise CommandError(
-                "Path for EEBO_DATA must be configured in Django settings"
-            )
+            raise CommandError("Path for EEBO_DATA must be configured in Django settings")
         self.eebo_data_path = Path(settings.EEBO_DATA)
         if not self.eebo_data_path.exists():
-            raise CommandError(
-                f"EEBO_DATA directory {self.eebo_data_path} does not exist"
-            )
+            raise CommandError(f"EEBO_DATA directory {self.eebo_data_path} does not exist")
 
         to_import = self.load_csv(kwargs["csv"])
-        # currently the CSV only specifiec OB, no other collections
+        # currently the CSV only specific OB, no other collections
         original_bibliography = Collection.objects.get(name="Original Bibliography")
 
         # get script user and content type for creating log entries
@@ -103,6 +97,8 @@ class Command(BaseCommand):
             self.stdout.write(f"python manage.py index_pages {' '.join(full_work_ids)}")
 
     def create_eebo_digwork(self, row):
+        """Create a :class:`~ppa.archive.models.DigitizedWork` for an EEBO record
+        from a row of spreadsheet data."""
         source_id = eebo_tcp.short_id(row["Volume ID"])
         # NOTE: for simplicity, this is written as a a one-time import.
         # for development, use admin filter by source to delete and re-import

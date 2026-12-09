@@ -54,10 +54,7 @@ class TestGaleImportCommand:
     def test_load_collections(self):
         # create collections that are expected to exist
         Collection.objects.bulk_create(
-            [
-                Collection(name=value)
-                for value in gale_import.Command.collection_codes.values()
-            ]
+            [Collection(name=value) for value in gale_import.Command.collection_codes.values()]
         )
         cmd = gale_import.Command()
         cmd.load_collections()
@@ -148,10 +145,7 @@ class TestGaleImportCommand:
         cmd.stats = Counter()
         # create collections that are expected to exist
         Collection.objects.bulk_create(
-            [
-                Collection(name=value)
-                for value in gale_import.Command.collection_codes.values()
-            ]
+            [Collection(name=value) for value in gale_import.Command.collection_codes.values()]
         )
         cmd.load_collections()
         # simulate success
@@ -200,10 +194,7 @@ class TestGaleImportCommand:
         cmd.stats = Counter()
         # create collections that are expected to exist
         Collection.objects.bulk_create(
-            [
-                Collection(name=value)
-                for value in gale_import.Command.collection_codes.values()
-            ]
+            [Collection(name=value) for value in gale_import.Command.collection_codes.values()]
         )
         cmd.load_collections()
         # simulate success

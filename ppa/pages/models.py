@@ -2,14 +2,14 @@ import bleach
 from django.db import models
 from django.template.defaultfilters import striptags, truncatechars_html
 from django.utils.text import slugify
-from wagtail.admin.panels import FieldPanel
 from wagtail import blocks
-from wagtail.fields import RichTextField, StreamField
-from wagtail.models import Page
+from wagtail.admin.panels import FieldPanel
 from wagtail.documents.blocks import DocumentChooserBlock
 from wagtail.embeds.blocks import EmbedBlock
+from wagtail.fields import RichTextField, StreamField
 from wagtail.images.blocks import ImageChooserBlock
 from wagtail.images.models import Image
+from wagtail.models import Page
 from wagtail.search import index
 from wagtail.snippets.blocks import SnippetChooserBlock
 from wagtail.snippets.models import register_snippet
@@ -128,9 +128,7 @@ class HomePage(Page):
         template context."""
         context = super().get_context(request)
 
-        preview_pages = [
-            page for page in [self.page_preview_1, self.page_preview_2] if page
-        ]
+        preview_pages = [page for page in [self.page_preview_1, self.page_preview_2] if page]
 
         # if no preview pages are associated, look for history and prosody
         # by slug url (preliminary urls!)
@@ -254,7 +252,7 @@ class BodyContentBlock(blocks.StreamBlock):
             "code",
         ]
     )
-    captioned_image = ImageWithCaption(label="image")  # lavel as image
+    captioned_image = ImageWithCaption(label="image")  # label as image
     svg_image = SVGImageBlock()
     footnotes = blocks.RichTextBlock(
         features=["ol", "ul", "bold", "italic", "link"], classname="footnotes"

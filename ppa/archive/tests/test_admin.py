@@ -48,9 +48,7 @@ class TestDigitizedWorkAdmin(TestCase):
             source_id="njp.32101013082597", source_url=fake_url
         )
         snippet = digadmin.source_link(digwork)
-        assert (
-            snippet == '<a href="%s" target="_blank">njp.32101013082597</a>' % fake_url
-        )
+        assert snippet == '<a href="%s" target="_blank">njp.32101013082597</a>' % fake_url
         # excerpt with digital page
         digwork.pages_digital = "22-30"
         # - HathiTrust
@@ -134,7 +132,7 @@ class TestDigitizedWorkAdmin(TestCase):
         digworkadmin = DigitizedWorkAdmin(DigitizedWork, AdminSite())
         fakerequest = Mock()
         fakerequest.session = {}
-        # set some arbitary querystring filters
+        # set some arbitrary querystring filters
         fakerequest.GET = {"q": 1, "foo": "bar"}
         queryset = DigitizedWork.objects.all()
         redirect = digworkadmin.add_works_to_collection(fakerequest, queryset)
@@ -201,6 +199,4 @@ def test_digitizedwork_listview(admin_client):
     # confirm that link to import url is present
     assertContains(response, reverse("admin:import"))
     # confirm that local object tools template is used
-    assertTemplateUsed(
-        response, "admin/archive/digitizedwork/change_list_object_tools.html"
-    )
+    assertTemplateUsed(response, "admin/archive/digitizedwork/change_list_object_tools.html")

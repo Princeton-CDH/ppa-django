@@ -359,7 +359,9 @@ class TestHathiObject:
         with patch.object(hobj, "metsfile_path") as mock_metsfile_path:
             # should call load_xmlobject_from_file
             hobj.mets_xml()
-            mock_xml_load.assert_called_once_with(mock_metsfile_path.return_value,hathi.MinimalMETS)
+            mock_xml_load.assert_called_once_with(
+                mock_metsfile_path.return_value, hathi.MinimalMETS
+            )
 
     def test_delete_pairtree_data(self):
         hobj = hathi.HathiObject(hathi_id="chi.79279237")
@@ -368,9 +370,7 @@ class TestHathiObject:
             # should initialize client
             mock_pairtree_client.assert_called()
             # should call delete boject
-            mock_pairtree_client.return_value.delete_object.assert_called_with(
-                hobj.vol_id
-            )
+            mock_pairtree_client.return_value.delete_object.assert_called_with(hobj.vol_id)
 
             # should not raise an exception if deletion fails
             mock_pairtree_client.return_value.delete_object.side_effect = (

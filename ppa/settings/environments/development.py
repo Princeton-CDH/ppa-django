@@ -1,5 +1,4 @@
-from ppa.settings import CSP_SCRIPT_SRC, CSP_STYLE_SRC, CSP_CONNECT_SRC
-
+from ppa.settings import CSP_CONNECT_SRC, CSP_SCRIPT_SRC, CSP_STYLE_SRC
 
 DEBUG = True
 
