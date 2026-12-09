@@ -21,8 +21,8 @@ from django.contrib.auth.models import User
 from django.contrib.contenttypes.models import ContentType
 from django.template.defaultfilters import pluralize
 
-from ppa.archive.models import DigitizedWork
 from ppa.archive.management.commands import hathi_excerpt
+from ppa.archive.models import DigitizedWork
 
 logger = logging.getLogger(__name__)
 
@@ -100,9 +100,7 @@ class Command(hathi_excerpt.Command):
             digwork.save()
             self.stats["updated"] += 1
         except intspan.ParseError as err:
-            self.stderr.write(
-                self.style.WARNING("Error saving %s: %s" % (digwork, err))
-            )
+            self.stderr.write(self.style.WARNING("Error saving %s: %s" % (digwork, err)))
             self.stats["error"] += 1
             return
 

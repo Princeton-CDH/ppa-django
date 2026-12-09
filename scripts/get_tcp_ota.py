@@ -5,11 +5,10 @@ for the subset of PPA ECCO works that are available in TCP.
 XML files are downloaded based on a spreadsheet that provides the Gale/ECCO
 identifiers used in PPA with the Gale API.
 
-Overlapping PPA/ECCO-TCP XML documents have already been retrieved and 
+Overlapping PPA/ECCO-TCP XML documents have already been retrieved and
 this script is not intended to be re-run; it is provided here to document
 the process used to gather the materials.
 """
-
 
 import csv
 import pathlib
@@ -40,9 +39,7 @@ def ota_search_by_id(stc_id):
         "https://ota.bodleian.ox.ac.uk/repository/xmlui/discover", params=params
     )
     soup = BeautifulSoup(resp.content, "html.parser")
-    item_urls = [
-        title.a["href"] for title in soup.find_all("div", class_="artifact-title")
-    ]
+    item_urls = [title.a["href"] for title in soup.find_all("div", class_="artifact-title")]
     return item_urls
 
 

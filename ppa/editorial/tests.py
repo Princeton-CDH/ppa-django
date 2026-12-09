@@ -1,15 +1,15 @@
 from datetime import date
+from unittest.mock import patch
 
 import pytest
 from django.http import Http404
+from django.template.loader import render_to_string
 from django.test import TestCase
 from django.test.client import RequestFactory
-from django.template.loader import render_to_string
 from wagtail.models import Site
-from wagtail.url_routing import RouteResult
 from wagtail.test.utils import WagtailPageTestCase
 from wagtail.test.utils.form_data import nested_form_data, rich_text, streamfield
-from unittest.mock import patch
+from wagtail.url_routing import RouteResult
 
 from ppa.editorial.models import (
     DocraptorSettings,
@@ -131,9 +131,7 @@ class TestEditorialIndexPage(WagtailPageTestCase):
         assert response.status_code == 200
 
         # single-digit month should 404
-        response = self.client.get(
-            editorial_page.relative_url(site).replace("/01/", "/1/")
-        )
+        response = self.client.get(editorial_page.relative_url(site).replace("/01/", "/1/"))
         assert response.status_code == 404
 
     def test_template_rendering(self):
@@ -280,7 +278,7 @@ class TestEditorialPage(WagtailPageTestCase):
         # test existing url path for published page from fixture
         url_path = editorial_page.set_url_path(index_page)
         assert url_path.startswith(index_page.url_path)
-        assert url_path.endswith("{}/".format(editorial_page.slug))
+        assert url_path.endswith(f"{editorial_page.slug}/")
         assert editorial_page.first_published_at.strftime("/%Y/%m/") in url_path
 
         # no parent
@@ -293,9 +291,7 @@ class TestEditorialPage(WagtailPageTestCase):
 
     def test_template_rendering(self):
         # For EditorialIndexPage's equivalent, see test_routing
-        editorial_page = EditorialPage.objects.get(
-            title__icontains="Test Page with Authors"
-        )
+        editorial_page = EditorialPage.objects.get(title__icontains="Test Page with Authors")
         site = Site.objects.first()
         editorial_url = editorial_page.relative_url(site)
         response = self.client.get(editorial_url)
@@ -345,8 +341,7 @@ class TestEditorialPage(WagtailPageTestCase):
         request = RequestFactory().get(editorial_url)
         self.assertContains(
             response,
-            '<meta name="citation_public_url" content="%s" />'
-            % request.build_absolute_uri(),
+            '<meta name="citation_public_url" content="%s" />' % request.build_absolute_uri(),
             html=True,
         )
         # doi and editor not present when not set
@@ -355,7 +350,7 @@ class TestEditorialPage(WagtailPageTestCase):
         # add doi, editor, pdf
         editorial_page.doi = "10.1234/56"
         editorial_page.pdf = "http://example.com/path/to/some.pdf"
-        # copy authors to editors  (doesn't seem to wokr)
+        # copy authors to editors  (doesn't seem to work)
         # editorial_page.editors = editorial_page.authors
         editorial_page.save()
         response = self.client.get(editorial_url)

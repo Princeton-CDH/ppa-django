@@ -7,6 +7,7 @@ Example usage::
 
     python manage.py setup_site_pages
 """
+
 from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.sites.models import Site
@@ -103,7 +104,7 @@ class Command(BaseCommand):
                     title=title,
                     slug=slug,
                     depth=home.depth + 1,
-                    path="{}{:04d}".format(home.path, index),
+                    path=f"{home.path}{index:04d}",
                     show_in_menus=True,
                     content_type=ContentType.objects.get_for_model(page_type),
                 )

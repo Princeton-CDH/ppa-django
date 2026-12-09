@@ -1,10 +1,10 @@
 import re
+from urllib.parse import urlencode
 
 from django import template
 from django.template.defaultfilters import stringfilter
 from django.utils.html import conditional_escape
 from django.utils.safestring import mark_safe
-from urllib.parse import urlencode
 
 register = template.Library()
 
@@ -74,16 +74,14 @@ def hathi_page_url(item_id, order):
 
         {% page_url item_id page.order %}
     """
-    return mark_safe(
-        "{}/pt?id={}&view=1up&seq={}".format(HATHI_BASE_URL, item_id, order)
-    )
+    return mark_safe(f"{HATHI_BASE_URL}/pt?id={item_id}&view=1up&seq={order}")
 
 
 @register.simple_tag
 def gale_page_url(item_url, order):
     # add page number to existing source url (i.e., isShownAt URL from API);
     # (assumes that url already has some query parameters, as they currently always do)
-    return "{}&pg={}".format(item_url, order)
+    return f"{item_url}&pg={order}"
 
 
 #: regular expression to identify open and close <em> tags in solr

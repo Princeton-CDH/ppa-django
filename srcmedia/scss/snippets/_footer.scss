@@ -4,13 +4,13 @@
     width: 100%;
     flex: none; // needed for chrome to get correct height
     flex-direction: column;
-    
+
     .container {
         @media (min-width: $computer) {
             width: 960px; // slightly larger than default container
         }
     }
-    
+
     a {
         color: $white-two;
         text-decoration: none;

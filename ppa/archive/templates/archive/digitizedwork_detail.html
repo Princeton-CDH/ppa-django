@@ -111,7 +111,7 @@
             <tr class="source-link">
                 <th scope="row">{{ object.get_source_link_label }}</th>
                 <td>
-                    {# if page range is defined (excerpt/article), link to first *digital* page in range (Hathi/Gale onl) y#}
+                    {# if page range is defined (excerpt/article), link to first *digital* page in range (Hathi/Gale only) #}
                     {% if object.pages_digital and object.source == object.HATHI %}
                     <a href="{% hathi_page_url object.source_id object.first_page_digital %}" target="_blank" rel="noopener noreferrer">{{ object.source_id }}</a>
                     {% elif object.pages_digital and object.source == object.GALE %}

@@ -6,9 +6,9 @@ export default class ReactiveForm {
     /**
      * Utility function that creates an observable from elements that emit the
      * "input" event type. (<input>, <select>).
-     * 
+     *
      * Generates a sequence of values depending on the element type.
-     * 
+     *
      * @param {HTMLElement} $element <input> element
      * @return {Observable} sequence of values of the element
      */
@@ -36,7 +36,7 @@ export default class ReactiveForm {
      * Given a CSS selector, treats that element as a form and finds all child
      * input elements that belong to that form. Creates an observable for all
      * input changes, and maps it to output a representation of form state.
-     * 
+     *
      * @param {String} selector CSS selector
      */
     constructor(selector) {
@@ -50,7 +50,7 @@ export default class ReactiveForm {
 
     /**
      * Allows the state to be requested synchronously on demand.
-     * 
+     *
      * @return {Array} form values as output by jQuery's serializeArray()
      */
     get state() {
@@ -61,7 +61,7 @@ export default class ReactiveForm {
      * Takes a function to subscribe to state changes. The passed function will
      * receive an array representation of form state every time the form is
      * updated.
-     * 
+     *
      * @param {Function} fn function to subscribe
      * @return {Subscription} handle for subscription
      */

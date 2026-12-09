@@ -169,7 +169,7 @@ class TestHathiImporter(TestCase):
             htimporter.get_status_message(HathiImporter.SKIPPED)
             == HathiImporter.status_message[HathiImporter.SKIPPED]
         )
-        # error classses
+        # error classes
         assert (
             htimporter.get_status_message(hathi.HathiItemNotFound())
             == HathiImporter.status_message[hathi.HathiItemNotFound]
@@ -205,8 +205,7 @@ class TestHathiImporter(TestCase):
         assert len(output_results) == len(htimporter.results)
         # message should be set for each based on value or type of status
         assert (
-            output_results[success_id]
-            == HathiImporter.status_message[HathiImporter.SUCCESS]
+            output_results[success_id] == HathiImporter.status_message[HathiImporter.SUCCESS]
         )
         assert (
             output_results[notfound_id]
@@ -283,9 +282,7 @@ class TestGaleImporter(TestCase):
         importer = GaleImporter(["cw123", "cw456"])
         mockuser = Mock()
         log_message = "unit test"
-        with patch.object(
-            importer, "import_digitizedwork"
-        ) as mock_import_digitizedwork:
+        with patch.object(importer, "import_digitizedwork") as mock_import_digitizedwork:
             importer.add_items(log_msg_src=log_message, user=mockuser)
             # gale api should be initialized
             mock_gale_api.assert_called_once_with()
@@ -295,9 +292,7 @@ class TestGaleImporter(TestCase):
 
         # not called with a user, should use script user
         importer = GaleImporter(["cw123"])
-        with patch.object(
-            importer, "import_digitizedwork"
-        ) as mock_import_digitizedwork:
+        with patch.object(importer, "import_digitizedwork") as mock_import_digitizedwork:
             importer.add_items(log_msg_src=log_message)
             mock_import_digitizedwork.assert_any_call("cw123", log_message, None)
 

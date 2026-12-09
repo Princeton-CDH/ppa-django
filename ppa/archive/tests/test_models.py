@@ -23,11 +23,11 @@ from ppa.archive.models import (
     NO_COLLECTION_LABEL,
     Cluster,
     Collection,
-    SignalHandlers,
     DigitizedWork,
     Page,
-    ProtectedWorkFieldFlags,
     ProtectedWorkField,
+    ProtectedWorkFieldFlags,
+    SignalHandlers,
 )
 
 FIXTURES_PATH = os.path.join(settings.BASE_DIR, "ppa", "archive", "fixtures")
@@ -179,9 +179,7 @@ class TestDigitizedWork(TestCase):
     fixtures = ["sample_digitized_works"]
 
     bibdata_full = os.path.join(FIXTURES_PATH, "bibdata_full_njp.32101013082597.json")
-    bibdata_full2 = os.path.join(
-        FIXTURES_PATH, "bibdata_full_aeu.ark_13960_t1pg22p71.json"
-    )
+    bibdata_full2 = os.path.join(FIXTURES_PATH, "bibdata_full_aeu.ark_13960_t1pg22p71.json")
     bibdata_brief = os.path.join(FIXTURES_PATH, "bibdata_brief_njp.32101013082597.json")
     metsfile = os.path.join(FIXTURES_PATH, "79279237.mets.xml")
 
@@ -210,9 +208,7 @@ class TestDigitizedWork(TestCase):
         assert digwork.has_fulltext
 
     def test_hathi(self):
-        digwork = DigitizedWork(
-            source_id="njp.32101013082597", source=DigitizedWork.HATHI
-        )
+        digwork = DigitizedWork(source_id="njp.32101013082597", source=DigitizedWork.HATHI)
         assert isinstance(digwork.hathi, hathi.HathiObject)
         assert digwork.hathi.hathi_id == digwork.source_id
 
@@ -352,7 +348,7 @@ class TestDigitizedWork(TestCase):
         # title should omit last two characters
         assert digwork.title == orig_bibdata_title
         # - remove initial open bracket
-        full_bibdata.marcxml["245"]["a"] = "[{}".format(orig_bibdata_title)
+        full_bibdata.marcxml["245"]["a"] = f"[{orig_bibdata_title}"
         digwork.populate_from_bibdata(full_bibdata)
         assert digwork.title == orig_bibdata_title
         # - internal brackets should be unchanged
@@ -481,7 +477,7 @@ class TestDigitizedWork(TestCase):
 
         digwork = DigitizedWork(source_id="njp.32101013082597")
         field_data = digwork.metadata_from_marc(bibdata.marcxml, populate=False)
-        # shoud not populate fields from metadata
+        # should not populate fields from metadata
         assert not digwork.author
         # should parse numeric year from publication date
         assert field_data["pub_date"] == 1882
@@ -593,9 +589,7 @@ class TestDigitizedWork(TestCase):
         page_count = digwork.count_pages(mock_pairtree_client)
 
         # inspect pairtree logic
-        mock_pairtree_client.get_object.assert_any_call(
-            pt_id, create_if_doesnt_exist=False
-        )
+        mock_pairtree_client.get_object.assert_any_call(pt_id, create_if_doesnt_exist=False)
         # list parts called on encoded version of pairtree id
         content_dir = pairtree_path.id_encode(pt_id)
         pt_obj.list_parts.assert_any_call(content_dir)
@@ -724,9 +718,7 @@ class TestDigitizedWork(TestCase):
 
     def test_save_sourceid(self):
         # if source_id changes, old id should be removed from solr index
-        work = DigitizedWork.objects.create(
-            source=DigitizedWork.OTHER, source_id="12345"
-        )
+        work = DigitizedWork.objects.create(source=DigitizedWork.OTHER, source_id="12345")
         with patch.object(work, "remove_from_index") as mock_rm_from_index:
             work.source_id = "abcdef"
             work.save()
@@ -734,9 +726,7 @@ class TestDigitizedWork(TestCase):
 
     def test_save_sourceid_pagerange(self):
         # if page range changes, old id should be removed from solr index
-        work = DigitizedWork.objects.create(
-            source=DigitizedWork.OTHER, source_id="12345"
-        )
+        work = DigitizedWork.objects.create(source=DigitizedWork.OTHER, source_id="12345")
         work.index_id()
         with patch.object(work, "remove_from_index") as mock_rm_from_index:
             work.pages_digital = "12-300"
@@ -887,14 +877,12 @@ class TestDigitizedWork(TestCase):
         assert log_entries.count() == 1
         log_entry = log_entries.first()
         assert log_entry.user == script_user
-        assert log_entry.content_type == ContentType.objects.get_for_model(
-            DigitizedWork
-        )
+        assert log_entry.content_type == ContentType.objects.get_for_model(DigitizedWork)
         # default log message for new record
         assert log_entry.change_message == "Created from HathiTrust bibliographic data"
         assert log_entry.action_flag == ADDITION
 
-        # add new with bib api pased in, get data, and custom message
+        # add new with bib api passed in, get data, and custom message
         my_bib_api = Mock()
         mock_hathibib_api.reset_mock()
         test_htid = "def:678910"
@@ -910,9 +898,7 @@ class TestDigitizedWork(TestCase):
         digwork_updated = digwork.updated  # store local record updated time
         mockhathirecord = mock_hathibib.record.return_value
         # set hathi record last updated before digwork last update
-        mockhathirecord.copy_last_updated.return_value = date.today() - timedelta(
-            days=1
-        )
+        mockhathirecord.copy_last_updated.return_value = date.today() - timedelta(days=1)
         digwork = DigitizedWork.add_from_hathi(test_htid)
         # bib api should still be called
         mock_hathibib.record.assert_called_with("htid", test_htid)
@@ -931,9 +917,7 @@ class TestDigitizedWork(TestCase):
         assert LogEntry.objects.filter(object_id=digwork.id).count() == 2
         # log entry should exist for record update; get newest
         log_entry = (
-            LogEntry.objects.filter(object_id=digwork.id)
-            .order_by("-action_time")
-            .first()
+            LogEntry.objects.filter(object_id=digwork.id).order_by("-action_time").first()
         )
         assert log_entry.action_flag == CHANGE
         assert log_entry.change_message.startswith("Updated")
@@ -942,9 +926,7 @@ class TestDigitizedWork(TestCase):
         # update existing record - changed on hathi, should auto update
         # set hathi record last updated *after* digwork last update
         mock_pop_from_bibdata.reset_mock()
-        mockhathirecord.copy_last_updated.return_value = date.today() + timedelta(
-            days=1
-        )
+        mockhathirecord.copy_last_updated.return_value = date.today() + timedelta(days=1)
         digwork_updated = digwork.updated  # store local record updated time
         digwork = DigitizedWork.add_from_hathi(test_htid)
         # record update time should be changed
@@ -965,9 +947,7 @@ class TestDigitizedWork(TestCase):
         work = DigitizedWork(source_id="chi.79279237")
         with patch.object(work, "solr") as mocksolr:
             work.remove_from_index()
-            mocksolr.update.delete_by_query.assert_called_with(
-                'group_id_s:("chi.79279237")'
-            )
+            mocksolr.update.delete_by_query.assert_called_with('group_id_s:("chi.79279237")')
 
     def test_remove_from_index_excerpt(self):
         work = DigitizedWork(source_id="chi.79279237", pages_digital="10-30")
@@ -1129,10 +1109,7 @@ class TestPage(TestCase):
             assert len(page_data) == 2
             # should use index id instead of source id as basis for solr id
             # first page data (0) is index 1 in mets because excerpt starts at page 2
-            assert (
-                page_data[0]["id"]
-                == f"{excerpt.index_id()}.{mock_page_data[1]['page_id']}"
-            )
+            assert page_data[0]["id"] == f"{excerpt.index_id()}.{mock_page_data[1]['page_id']}"
 
     @override_settings(EEBO_DATA=FIXTURES_PATH)
     def test_page_index_data_eebotcp(self):
@@ -1205,12 +1182,12 @@ class TestPage(TestCase):
         page_data = list(Page.page_index_data(gale_work))
         assert len(page_data) == 3
         for i, index_data in enumerate(page_data):
-            assert index_data["id"] == f"{gale_work.source_id}.000{i+1}"
+            assert index_data["id"] == f"{gale_work.source_id}.000{i + 1}"
             assert index_data["source_id"] == gale_work.source_id
             assert index_data["group_id_s"] == gale_work.index_id()
             assert index_data["cluster_id_s"] == gale_work.index_cluster_id
             assert index_data["order"] == i + 1
-            assert index_data["label"] == test_page_data[i]["label"] or f"[{i+1}]"
+            assert index_data["label"] == test_page_data[i]["label"] or f"[{i + 1}]"
             assert index_data["item_type"] == "page"
             assert "page_id" not in index_data  # this field is not preserved
             assert index_data["content"] == test_page_data[i]["content"]

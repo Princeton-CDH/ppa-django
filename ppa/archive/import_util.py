@@ -4,6 +4,7 @@ Import utility classes for creating :mod:`ppa.archives` records from
 external sources.
 
 """
+
 import glob
 import logging
 import os
@@ -68,7 +69,7 @@ class DigitizedWorkImporter:
         with an :class:`~collections.OrderedDict` of source_id -> id for
         ids already in the database and filters :attr:`source_ids`.
 
-        :param source_ids: list of source identifiers correspending to
+        :param source_ids: list of source identifiers corresponding to
             :attr:`~ppa.archive.models.DigitizedWork.source_id`
         """
         # query for digitized work with these ids and return
@@ -80,9 +81,7 @@ class DigitizedWorkImporter:
         )
 
         # create initial results dict, marking any skipped ids
-        self.results = OrderedDict(
-            (id, self.SKIPPED) for id in self.existing_ids.keys()
-        )
+        self.results = OrderedDict((id, self.SKIPPED) for id in self.existing_ids.keys())
 
         # filter to ids that are not already present in the database
         self.source_ids = set(self.source_ids) - set(self.existing_ids.keys())
@@ -128,7 +127,6 @@ class DigitizedWorkImporter:
 
         :params user: optional user to be included in log entry message
         """
-        pass
 
     def add_items(self, log_msg_src=None, user=None):
         """Add new items from source.
@@ -197,9 +195,7 @@ class HathiImporter(DigitizedWorkImporter):
             if output_dir is None:
                 raise ValueError("output_dir is required when rsync_output is enabled")
             elif not os.path.isdir(output_dir):
-                raise ValueError(
-                    f"rsync output dir {output_dir} is not an existing directory"
-                )
+                raise ValueError(f"rsync output dir {output_dir} is not an existing directory")
 
         self.output_dir = output_dir
 

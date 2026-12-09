@@ -31,8 +31,8 @@ from os.path import basename
 from pathlib import Path
 from zipfile import ZipFile
 
-from lxml import objectify
 import pymarc
+from lxml import objectify
 
 
 def group_ids(idlist: list) -> dict[str, list]:
@@ -47,9 +47,7 @@ def group_ids(idlist: list) -> dict[str, list]:
     return grouped_ids
 
 
-def extract_from_zipfile(
-    zipfilename: str, extract_list: list, output_path: Path
-) -> int:
+def extract_from_zipfile(zipfilename: str, extract_list: list, output_path: Path) -> int:
     """Takes a path to zipfile, a list of files in that zip to extract,
     and an output path where files should be extracted. Writes
     files to a single directory without nesting.
@@ -181,12 +179,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description="Extract EEBO-TCP P4 XML files from zip files"
     )
-    parser.add_argument(
-        "input", help="CSV file with EEBO IDs to select as column 'Volume ID'"
-    )
-    parser.add_argument(
-        "eebo_dir", help="Directory where EEBO-TCP content has been extracted"
-    )
+    parser.add_argument("input", help="CSV file with EEBO IDs to select as column 'Volume ID'")
+    parser.add_argument("eebo_dir", help="Directory where EEBO-TCP content has been extracted")
     parser.add_argument(
         "output_dir", help="Directory where the selected files should be saved"
     )

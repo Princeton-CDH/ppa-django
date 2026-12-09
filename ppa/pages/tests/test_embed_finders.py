@@ -35,7 +35,7 @@ class TestGlitchEmbedFinder:
             glitcher.find_embed("http://test.glitch.me")
         mockrequests.get.assert_called_with("http://test.glitch.me/embed.json")
 
-        # json request succeeeds but main url does not
+        # json request succeeds but main url does not
         mockrequests.get.side_effect = (Mock(status_code=200), Mock(status_code=500))
         with pytest.raises(EmbedException):
             glitcher.find_embed("http://test.glitch.me")

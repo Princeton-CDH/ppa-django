@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 
 from ppa.archive.forms import (
+    ChoiceLabel,
     FacetChoiceField,
     ImportForm,
     ModelMultipleChoiceFieldWithEmpty,
@@ -12,7 +13,6 @@ from ppa.archive.forms import (
     RangeField,
     RangeWidget,
     SearchForm,
-    ChoiceLabel,
 )
 from ppa.archive.models import Collection, DigitizedWork
 
@@ -60,9 +60,9 @@ class TestSearchForm(TestCase):
         defaults = SearchForm.defaults()
         assert defaults["sort"] == "title_asc"
         # all collections should be selected, since none are set to exclude
-        assert defaults["collections"] == [
-            ModelMultipleChoiceFieldWithEmpty.EMPTY_ID
-        ] + list(Collection.objects.all().values_list("id", flat=True))
+        assert defaults["collections"] == [ModelMultipleChoiceFieldWithEmpty.EMPTY_ID] + list(
+            Collection.objects.all().values_list("id", flat=True)
+        )
 
         Collection.objects.filter(name="empty").update(exclude=True)
         defaults = SearchForm.defaults()
@@ -117,9 +117,7 @@ class TestSearchForm(TestCase):
         assert cache.get(searchform.PUBDATE_CACHE_KEY)
 
         # cache value should be used even if db changes
-        DigitizedWork.objects.create(
-            title="OldProsody", source_id="testppa3", pub_date=1523
-        )
+        DigitizedWork.objects.create(title="OldProsody", source_id="testppa3", pub_date=1523)
         assert searchform.pub_date_minmax() == expected
 
     def test_has_keyword_query(self):
@@ -132,9 +130,7 @@ class TestSearchForm(TestCase):
         assert SearchForm().has_keyword_query({"title": "elocution"})
         assert SearchForm().has_keyword_query({"author": "bell"})
         # multiple
-        assert SearchForm().has_keyword_query(
-            {"query": "reading", "title": "elocution"}
-        )
+        assert SearchForm().has_keyword_query({"query": "reading", "title": "elocution"})
 
     def test_clean_quotes(self):
         form = SearchForm()
@@ -190,7 +186,7 @@ def test_get_solr_sort():
     # form template field correctly
     assert searchform.get_solr_sort_field("pub_date_asc") == "pub_date"
 
-    # when sort not specified, tryies to use sort option from form data
+    # when sort not specified, tries to use sort option from form data
     # error without cleaned form data
     with pytest.raises(AttributeError):
         searchform.get_solr_sort_field()
@@ -224,8 +220,7 @@ class TestRadioWithDisabled(TestCase):
         )
         # yes is not disabled
         self.assertInHTML(
-            '<input type="radio" name="yes_no" value="yes" '
-            'required id="id_yes_no_1" />',
+            '<input type="radio" name="yes_no" value="yes" required id="id_yes_no_1" />',
             rendered,
         )
 

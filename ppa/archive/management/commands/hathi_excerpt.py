@@ -124,9 +124,7 @@ class Command(BaseCommand):
         # - required fields
         digwork.item_type = self.item_type[row["Item Type"]]
         digwork.title = row["Title"]
-        digwork.subtitle = (
-            ""  # clear out any existing subtitle; excerpts don't have them
-        )
+        digwork.subtitle = ""  # clear out any existing subtitle; excerpts don't have them
         digwork.sort_title = row["Sort Title"]
         digwork.book_journal = row["Book/Journal Title"]
         # intspan requires commas; allow semicolons in input but convert to commas
@@ -134,9 +132,7 @@ class Command(BaseCommand):
         digwork.record_id = row["Record ID"]
         # - optional fields
         digwork.author = row.get("Author", "")
-        digwork.pub_date = (
-            row.get("Publication Date", "") or None
-        )  # numeric, not string
+        digwork.pub_date = row.get("Publication Date", "") or None  # numeric, not string
         digwork.pub_place = row.get("Publication Place", "")
         digwork.publisher = row.get("Publisher", "")
         digwork.enumcron = row.get("Enumcron", "")
@@ -151,9 +147,7 @@ class Command(BaseCommand):
             # Could trigger parse error if page span is invalid.
             digwork.save()
         except intspan.ParseError as err:
-            self.stderr.write(
-                self.style.WARNING("Error saving %s: %s" % (source_id, err))
-            )
+            self.stderr.write(self.style.WARNING("Error saving %s: %s" % (source_id, err)))
             self.stats["error"] += 1
             return
 
@@ -217,9 +211,7 @@ class Command(BaseCommand):
         try:
             with open(path, encoding="utf-8-sig") as csvfile:
                 csvreader = csv.DictReader(csvfile)
-                data = [
-                    row for row in csvreader if any(row.values())
-                ]  # skip blank rows
+                data = [row for row in csvreader if any(row.values())]  # skip blank rows
         except FileNotFoundError:
             raise CommandError("Error loading the specified CSV file: %s" % path)
 

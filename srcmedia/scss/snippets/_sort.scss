@@ -26,18 +26,18 @@
             float: right;
             vertical-align: middle;
         }
-    
+
         .dropdown.active .chevron.icon {
             transform: rotate(-90deg);
         }
-    
+
         .chevron.down.icon {
             position: absolute;
             right: .5rem;
             color: black;
             opacity: 0.9;
         }
-        
+
         .active.dropdown .chevron.down.icon {
             transform: rotate(180deg);
         }

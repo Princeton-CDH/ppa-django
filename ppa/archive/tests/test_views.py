@@ -62,9 +62,7 @@ class TestDigitizedWorkDetailView(TestCase):
     def setUp(self):
         # get a work and its detail page to test with
         self.dial = DigitizedWork.objects.get(source_id="chi.78013704")
-        self.dial_url = reverse(
-            "archive:detail", kwargs={"source_id": self.dial.source_id}
-        )
+        self.dial_url = reverse("archive:detail", kwargs={"source_id": self.dial.source_id})
         self.dial.index()
         TestDigitizedWorkDetailView.index_page_content()
 
@@ -94,9 +92,7 @@ class TestDigitizedWorkDetailView(TestCase):
             self.dial.source_id,
             msg_prefix="Missing HathiTrust ID (source_id)",
         )
-        self.assertContains(
-            response, self.dial.source_url, msg_prefix="Missing source_url"
-        )
+        self.assertContains(response, self.dial.source_url, msg_prefix="Missing source_url")
         # self.assertContains(  # disabled for now since it's not in design spec
         #     response, dial.enumcron,
         #     msg_prefix='Missing volume/chronology (enumcron)'
@@ -107,9 +103,7 @@ class TestDigitizedWorkDetailView(TestCase):
             self.dial.pub_place,
             msg_prefix="Missing place of publication (pub_place)",
         )
-        self.assertContains(
-            response, self.dial.publisher, msg_prefix="Missing publisher"
-        )
+        self.assertContains(response, self.dial.publisher, msg_prefix="Missing publisher")
         self.assertContains(
             response,
             self.dial.pub_date,
@@ -142,7 +136,6 @@ class TestDigitizedWorkDetailView(TestCase):
         digwork = DigitizedWork.objects.get(source_id="chi.13880510")
         response = self.client.get(digwork.get_absolute_url())
         assert not digwork.enumcron
-        #
         self.assertContains(
             response,
             "Volume",
@@ -167,9 +160,7 @@ class TestDigitizedWorkDetailView(TestCase):
         self.assertContains(response, """<th scope="row">Book Title</th>""", html=True)
         self.assertContains(response, excerpt.title)
         self.assertContains(response, excerpt.book_journal)
-        self.assertContains(
-            response, hathi_page_url(excerpt.source_id, excerpt.first_page)
-        )
+        self.assertContains(response, hathi_page_url(excerpt.source_id, excerpt.first_page))
 
     @patch("ppa.archive.models.DigitizedWork.index_items")
     def test_anonymous_display_excerpt_gale(self, mock_index_items):
@@ -189,7 +180,8 @@ class TestDigitizedWorkDetailView(TestCase):
         self.assertContains(
             response,
             gale_page_url(excerpt.source_url, excerpt.first_page).replace(
-                "&", "&amp;"  # without escaping the ampersand, check fails
+                "&",
+                "&amp;",  # without escaping the ampersand, check fails
             ),
         )
 
@@ -207,9 +199,7 @@ class TestDigitizedWorkDetailView(TestCase):
         )
 
         response = self.client.get(article.get_absolute_url())
-        self.assertContains(
-            response, """<th scope="row">Journal Title</th>""", html=True
-        )
+        self.assertContains(response, """<th scope="row">Journal Title</th>""", html=True)
         self.assertContains(response, article.title)
         self.assertContains(response, article.book_journal)
 
@@ -327,7 +317,7 @@ class TestDigitizedWorkDetailView(TestCase):
         # test that the search form is rendered
         assert "search_form" in response.context
         assert "query" in response.context["search_form"].fields
-        # query string passsed into context for form
+        # query string passed into context for form
         assert "query" in response.context
         assert response.context["query"] == "thermodynamics"
         # solr highlight results in query
@@ -431,7 +421,7 @@ class TestDigitizedWorkDetailView(TestCase):
         assert response.status_code == 200
         assert response.context["object"] == self.dial
 
-        # confirm first page regex filter works propertly
+        # confirm first page regex filter works properly
         dial_excerpt2 = DigitizedWork.objects.create(
             source_id=self.dial.source_id, pages_orig="20-25", pages_digital="22-27"
         )
@@ -534,9 +524,7 @@ class TestDigitizedWorkListRequest(TestCase):
         # NOTE: without a sleep, even with commit=True and/or low
         # commitWithin settings, indexed data isn't reliably available
         index_checks = 0
-        while (
-            SolrQuerySet().search(item_type="work").count() == 0 and index_checks <= 10
-        ):
+        while SolrQuerySet().search(item_type="work").count() == 0 and index_checks <= 10:
             # sleep until we get records back; 0.1 seems to be enough
             # for local dev with local Solr
             sleep(0.1)
@@ -599,9 +587,7 @@ class TestDigitizedWorkListRequest(TestCase):
 
         # two works in the same cluster
         # both have the same title, should only be listed once
-        clustered_works = DigitizedWork.objects.filter(
-            cluster__cluster_id="dialcluster"
-        )
+        clustered_works = DigitizedWork.objects.filter(cluster__cluster_id="dialcluster")
         self.assertContains(response, clustered_works[0].title, count=1)
         # (link to search within cluster tested elsewhere)
 
@@ -626,13 +612,9 @@ class TestDigitizedWorkListRequest(TestCase):
         response = self.client.get(self.url, {"query": "wintry", "sort": "relevance"})
 
         # relevance sort for keyword search
-        assert (
-            len(response.context["object_list"]) == 2
-        )  # 2 hits: 1 in a cluster, 1 not
+        assert len(response.context["object_list"]) == 2  # 2 hits: 1 in a cluster, 1 not
         self.assertContains(response, "2 digitized works")
-        self.assertContains(
-            response, self.wintry.source_id
-        )  # has hits for wintry search
+        self.assertContains(response, self.wintry.source_id)  # has hits for wintry search
         self.assertNotContains(response, self.dial.source_id)  # no hits for wintry
         # page image & text highlight displayed for matching page
         self.assertContains(
@@ -651,7 +633,7 @@ class TestDigitizedWorkListRequest(TestCase):
         # cluster link should not preserve ANY search parameters
         self.assertContains(
             response,
-            "<a href='/archive/?cluster=treatisewinter'>search and browse within cluster</a>",  # noqa: E501
+            "<a href='/archive/?cluster=treatisewinter'>search and browse within cluster</a>",
             html=True,
         )
         self.assertNotContains(
@@ -783,9 +765,7 @@ class TestDigitizedWorkListRequest(TestCase):
     def test_search_within_cluster(self):
         response = self.client.get(self.url, {"cluster": "treatisewinter"})
         # cluster search should indicate constraint
-        self.assertContains(
-            response, "You are searching and browsing within a cluster."
-        )
+        self.assertContains(response, "You are searching and browsing within a cluster.")
         # this cluster only has one record
         self.assertContains(response, "Displaying 1 digitized work")
         # search within cluster should not report containing clusters of works
@@ -864,7 +844,7 @@ class TestDigitizedWorkListRequest(TestCase):
         # default collections should be set based on exclude option
         assert set(response.context["search_form"].cleaned_data["collections"]) == set(
             [NO_COLLECTION_LABEL]
-        ).union((set(Collection.objects.filter(exclude=False))))
+        ).union(set(Collection.objects.filter(exclude=False)))
 
         # if relevance sort is requested but no keyword, switch to default sort
         response = self.client.get(self.url, {"sort": "relevance"})
@@ -1050,9 +1030,7 @@ class TestAddToCollection(TestCase):
         # the admin interface and not enable the form for submission
         bulk_add = reverse("archive:add-to-collection")
         response = self.client.get(bulk_add)
-        self.assertContains(
-            response, "<h1>Add Digitized Works to Collections</h1>", html=True
-        )
+        self.assertContains(response, "<h1>Add Digitized Works to Collections</h1>", html=True)
         self.assertContains(
             response, "Please select digitized works from the admin interface."
         )
@@ -1061,7 +1039,7 @@ class TestAddToCollection(TestCase):
         session["collection-add-ids"] = [100, 101]
         session.save()
         response = self.client.get(bulk_add)
-        # check that the session var has been set to an empy list
+        # check that the session var has been set to an empty list
         assert self.client.session.get("collection-add-ids") == []
         self.assertContains(
             response, "Please select digitized works from the admin interface."
@@ -1105,9 +1083,7 @@ class TestAddToCollection(TestCase):
         # digitized works with pks 1,2 are added to the collection
         digworks = DigitizedWork.objects.filter(collections__pk=coll1.pk).order_by("id")
         assert digworks.count() == 2
-        assert (
-            list(digworks.values_list("id", flat=True)) == session["collection-add-ids"]
-        )
+        assert list(digworks.values_list("id", flat=True)) == session["collection-add-ids"]
         # the session variable is cleared
         assert "collection-add-ids" not in self.client.session
         # - check that index method was called
@@ -1133,9 +1109,7 @@ class TestAddToCollection(TestCase):
             reverse("admin:archive_digitizedwork_changelist"),
             urlencode(session["collection-add-filters"].items()),
         )
-        digworks2 = DigitizedWork.objects.filter(collections__pk=coll1.pk).order_by(
-            "id"
-        )
+        digworks2 = DigitizedWork.objects.filter(collections__pk=coll1.pk).order_by("id")
         # this will fail if the bulk add removed the previously set two works
         assert digworks2.count() == 2
         # they should also be the same objects as before, i.e. this post request
@@ -1223,9 +1197,7 @@ class TestDigitizedWorkListView(TestCase):
             mock_qs.filter.assert_any_call(item_type="page")
             mock_qs.search.assert_any_call(content="(iambic)")
             mock_qs.group.assert_called_with("group_id", limit=2, sort="score desc")
-            mock_qs.highlight.assert_called_with(
-                "content", snippets=3, method="unified"
-            )
+            mock_qs.highlight.assert_called_with("content", snippets=3, method="unified")
             mock_qs.get_response.assert_called_with(rows=100)
             assert highlights == mock_qs.get_highlighting()
 
@@ -1307,17 +1279,19 @@ class TestDigitizedWorkListView(TestCase):
             digworkview.object_list = mock_qs
             digworkview.form = Mock(is_valid=Mock(return_value=True))
             digworkview.kwargs = {}
-            with patch.object(
-                digworkview,
-                "paginate_queryset",
-                return_value=(Mock(), mock_page_obj, mock_qs, Mock()),
+            with (
+                patch.object(
+                    digworkview,
+                    "paginate_queryset",
+                    return_value=(Mock(), mock_page_obj, mock_qs, Mock()),
+                ),
+                patch.object(digworkview, "get_pages", return_value=({}, {})),
             ):
-                with patch.object(digworkview, "get_pages", return_value=({}, {})):
-                    context = digworkview.get_context_data()
-                    # note should be in context var, keyed on source display
-                    assert "source_notes" in context
-                    assert hathi_key in context["source_notes"]
-                    assert context["source_notes"][hathi_key] == sn.note
+                context = digworkview.get_context_data()
+                # note should be in context var, keyed on source display
+                assert "source_notes" in context
+                assert hathi_key in context["source_notes"]
+                assert context["source_notes"][hathi_key] == sn.note
 
 
 class TestImportView(TestCase):

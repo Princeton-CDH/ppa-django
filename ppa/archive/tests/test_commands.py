@@ -5,7 +5,6 @@ import tempfile
 import types
 from collections import defaultdict
 from io import StringIO
-from multiprocess import cpu_count
 from unittest.mock import Mock, patch
 
 import pytest
@@ -16,6 +15,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
+from multiprocess import cpu_count
 
 from ppa.archive import hathi
 from ppa.archive.import_util import HathiImporter
@@ -110,9 +110,7 @@ class TestHathiImportCommand(TestCase):
 
         # create new record
         cmd.script_user = User.objects.get(username=settings.SCRIPT_USERNAME)
-        bibdata_full = os.path.join(
-            FIXTURES_PATH, "bibdata_full_njp.32101013082597.json"
-        )
+        bibdata_full = os.path.join(FIXTURES_PATH, "bibdata_full_njp.32101013082597.json")
         cmd.bib_api.record.side_effect = None
         with open(bibdata_full) as bibdata:
             hathirecord = hathi.HathiBibliographicRecord(json.load(bibdata))
@@ -157,9 +155,7 @@ class TestHathiImportCommand(TestCase):
 
         # check newest log entry for this object
         log_entry = (
-            LogEntry.objects.filter(object_id=digwork.id)
-            .order_by("-action_time")
-            .first()
+            LogEntry.objects.filter(object_id=digwork.id).order_by("-action_time").first()
         )
         assert log_entry.user == cmd.script_user
         assert log_entry.content_type == ContentType.objects.get_for_model(digwork)
@@ -173,15 +169,12 @@ class TestHathiImportCommand(TestCase):
         digwork = DigitizedWork(source_id="test.123")
 
         # patch methods with actual logic to check handle method behavior
-        with patch.object(
-            hathi_import.Command, "get_hathi_ids"
-        ) as mock_get_htids, patch.object(
-            hathi_import.Command, "initialize_pairtrees"
-        ) as mock_init_ptree, patch.object(
-            hathi_import.Command, "import_digitizedwork"
-        ) as mock_import_digwork, patch.object(
-            digwork, "count_pages"
-        ) as mock_count_pages:
+        with (
+            patch.object(hathi_import.Command, "get_hathi_ids") as mock_get_htids,
+            patch.object(hathi_import.Command, "initialize_pairtrees") as mock_init_ptree,
+            patch.object(hathi_import.Command, "import_digitizedwork") as mock_import_digwork,
+            patch.object(digwork, "count_pages") as mock_count_pages,
+        ):
             mock_htids = ["ab.1234", "cd.5678"]
             mock_get_htids.return_value = mock_htids
             mock_import_digwork.return_value = digwork

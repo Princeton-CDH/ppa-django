@@ -1,9 +1,8 @@
 from collections import Counter
-from io import BytesIO, StringIO
+from io import BytesIO
 
 import pymarc
-from django.conf import settings
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import BaseCommand
 from django.template.defaultfilters import pluralize
 
 from ppa.archive.gale import get_marc_storage
@@ -33,18 +32,14 @@ class Command(BaseCommand):
         for filepath in kwargs["marcfiles"]:
             stats["files"] += 1
             with open(filepath, "rb") as marcfile:
-                reader = pymarc.MARCReader(
-                    marcfile, to_unicode=True, utf8_handling="replace"
-                )
+                reader = pymarc.MARCReader(marcfile, to_unicode=True, utf8_handling="replace")
                 for record in reader:
                     # use ESTC id from 001 as identifier
                     # (need a mapping from Gale item id to ESTC; only
                     # one marc record for each volume in a multivolume set)
                     gale_estc_id = record["001"].value().strip()
                     # create an object in the pairtree
-                    pmarc = marc_store.get_object(
-                        gale_estc_id, create_if_doesnt_exist=True
-                    )
+                    pmarc = marc_store.get_object(gale_estc_id, create_if_doesnt_exist=True)
                     # add individual binary marc record to pairtree storage
                     output = BytesIO()
                     record.force_utf8 = True

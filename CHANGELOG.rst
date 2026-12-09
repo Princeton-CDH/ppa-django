@@ -21,7 +21,7 @@ CHANGELOG
 - Update zenodo.json file to include all current contributors
 - Upgrade to node v22 / npm v11
 
-3.15.2 
+3.15.2
 ------
 
 - Upgrade to node v20 / npm v10
@@ -120,7 +120,7 @@ Preliminary support for indexing and displaying EEBO-TCP content:
 3.12
 ----
 - As an admin, I want the Source ID link in list view to go to the first page of the excerpt for articles and excerpts, so that I can more easily access excerpt content.
-- As a developer, I want a script to do a one-time bulk fix of HathiTrust excerpt page ranges from a spreadsheet so that we can pull the corret content from updated HathiTrust materials.
+- As a developer, I want a script to do a one-time bulk fix of HathiTrust excerpt page ranges from a spreadsheet so that we can pull the correct content from updated HathiTrust materials.
 - As a developer, I want a script to update all HathiTrust content so that I can refresh locally cached data with OCR improvements and other changes.
 - bugfix: excerpt work ID is now based on sourceID + original page range rather than digital page range
 - bugfix: fix indexing and page count for new excerpts when there are multiple excerpts from a single source

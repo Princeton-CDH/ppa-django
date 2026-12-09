@@ -34,7 +34,7 @@ Wagtail (Release 0.10)
 ^^^^^^^^^^^^^^^^^^^^^^
 .. image:: _static/ppa-schema-v10.png
     :target: _static/ppa-schema-v10.png
-    :alt: PPA Databse Schema, version 0.10
+    :alt: PPA Database Schema, version 0.10
 
 The primary purpose of this database revision is to remove Mezzanine and add
 Wagtail as the CMS employed by the project. The pages module represents the

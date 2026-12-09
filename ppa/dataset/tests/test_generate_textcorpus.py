@@ -1,7 +1,7 @@
 import csv
 import json
-import pathlib
 import os
+import pathlib
 import types
 from collections import deque
 from datetime import datetime, timedelta
@@ -14,8 +14,8 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from parasolr.django import SolrClient, SolrQuerySet
 
-from ppa.dataset.management.commands import generate_textcorpus
 from ppa.archive.models import DigitizedWork, Page
+from ppa.dataset.management.commands import generate_textcorpus
 
 # fixture test content; indexed by sample_works fixture
 sample_page_content = [
@@ -221,9 +221,7 @@ def test_save_metadata(sample_works, tmp_path):
         # JSON is a list; csv value is a delimited string
         assert isinstance(json_data["collections"], list)
         if digwork.collections.count():
-            assert json_data["collections"] == [
-                c.name for c in digwork.collections.all()
-            ]
+            assert json_data["collections"] == [c.name for c in digwork.collections.all()]
             assert csv_data["collections"] == cmd.multival_delimiter.join(
                 [c.name for c in digwork.collections.all()]
             )

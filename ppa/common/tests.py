@@ -36,7 +36,7 @@ class TestSitemaps(TestCase):
         response = self.client.get(reverse("sitemap-index"))
         # template response object, can't check content-type
         for subsitemap in ["pages", "archive", "digitizedworks"]:
-            self.assertContains(response, "sitemap-{}".format(subsitemap))
+            self.assertContains(response, f"sitemap-{subsitemap}")
 
     def test_sitemap_pages(self):
         site = Site.objects.first()
@@ -45,7 +45,7 @@ class TestSitemaps(TestCase):
         for slug in ["history", "editorial", "home"]:
             # somehow slug=home is returning more than one?
             page = Page.objects.filter(slug=slug).first()
-            self.assertContains(response, "{}</loc>".format(page.relative_url(site)))
+            self.assertContains(response, f"{page.relative_url(site)}</loc>")
 
 
 class TestVaryOnHeadersMixin(TestCase):
@@ -99,7 +99,7 @@ class TestRobotsTxt(TestCase):
 
 
 class TestAnalytics(TestCase):
-    # make the test enviroment as if setting is not set by default
+    # make the test environment as if setting is not set by default
     # regardless of test runner's actual settings.
     @override_settings(GTAGS_ANALYTICS_ID=None)
     def test_analytics(self):
@@ -116,9 +116,7 @@ class TestAnalytics(TestCase):
             # setting should toggle analytics
             res = self.client.get(url)
             # should have the script tag to load gtag.js
-            self.assertContains(
-                res, "https://www.googletagmanager.com/gtag/js?id=UA-415"
-            )
+            self.assertContains(res, "https://www.googletagmanager.com/gtag/js?id=UA-415")
             # should have the call to gtags snippet
             self.assertContains(res, "gtag(")
             # should also have the UA in the config call

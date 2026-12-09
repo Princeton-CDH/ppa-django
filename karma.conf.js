@@ -20,4 +20,3 @@ module.exports = (config) => {
       webpack: webpackCfg({ maps: true })
     })
   }
-  
