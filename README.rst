@@ -105,7 +105,7 @@ things easier. To run them, first install development requirements::
 To run all Python unit tests, use ``uv run pytest``.
 
 Some deprecation warnings for dependencies have been suppressed in
-pytest.ini; to see warnings, run ``uv run pytest -Wd``.
+``pyproject.toml``; to see warnings, run ``uv run pytest -Wd``.
 
 Make sure you configure a test solr connection and set up an empty
 Solr core using the same instructions as for the development core.

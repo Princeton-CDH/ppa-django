@@ -63,6 +63,20 @@ allow-direct-references = true
 [tool.hatch.build.targets.wheel]
 packages = ["ppa"]
 
+[tool.pytest.ini_options]
+pythonpath = ["."]
+DJANGO_SETTINGS_MODULE = "ppa.settings"
+# Look for tests in standard Django test locations.
+python_files = ["ppa/**/tests.py", "ppa/**/tests/*.py", "ppa/tests.py"]
+# Disable Solr indexing on Django signals.
+addopts = "-p parasolr.django.disconnect_indexing"
+# Limit test paths to speed up collection.
+testpaths = ["ppa"]
+filterwarnings = [
+    "ignore::django.utils.deprecation.RemovedInDjango60Warning",
+    "ignore::DeprecationWarning",
+]
+
 [tool.ruff]
 # allow longer line length
 line-length = 95
