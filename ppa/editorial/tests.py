@@ -11,7 +11,12 @@ from wagtail.test.utils import WagtailPageTestCase
 from wagtail.test.utils.form_data import nested_form_data, rich_text, streamfield
 from unittest.mock import patch
 
-from ppa.editorial.models import DocraptorSettings, EditorialIndexPage, EditorialPage, GeneratePdfPanel
+from ppa.editorial.models import (
+    DocraptorSettings,
+    EditorialIndexPage,
+    EditorialPage,
+    GeneratePdfPanel,
+)
 from ppa.editorial.wagtail_hooks import editor_js
 from ppa.pages.models import HomePage, Person
 
@@ -151,11 +156,7 @@ class TestEditorialIndexPage(WagtailPageTestCase):
         self.assertContains(response, person_b.name, count=1)
         # the url for person A should not be present to avoid a
         # link within a link
-        self.assertNotContains(
-            response,
-            '<a href="%s"' % person_a.url,
-            html=True,
-        )
+        self.assertNotContains(response, f'href="{person_a.url}"')
         # the date of the post's publication should be present in readable form
         self.assertContains(
             response,
@@ -168,6 +169,7 @@ class TestEditorialIndexPage(WagtailPageTestCase):
             "%s" % editorial_with_authors.first_published_at.strftime("%Y-%m-%d"),
             count=1,
         )
+
 
 @pytest.mark.django_db
 class TestGeneratePdfPanel:
@@ -218,6 +220,7 @@ class TestDocraptorSettings(TestCase):
         pdf_panel = render_to_string("wagtailadmin/panels/pdf_panel.html")
         self.assertIn("Generate a PDF", pdf_panel)
         self.assertNotIn("A DocRaptor API key must be configured", pdf_panel)
+
 
 class TestEditorialPage(WagtailPageTestCase):
     fixtures = ["wagtail_pages"]
@@ -397,6 +400,7 @@ class TestPerson(TestCase):
     def test_str(self):
         p = Person(name="A person")
         assert str(p) == "A person"
+
 
 class TestWagtailHooks:
     @patch("ppa.editorial.wagtail_hooks.render_bundle")
