@@ -32,7 +32,7 @@ jobs:
       - name: Setup local_settings.py
         run: uv run --no-sync python -c "import uuid; print('SECRET_KEY = \'%s\'' % uuid.uuid4())" >> ppa/settings/local_settings.py
       - name: Build Sphinx docs
-        run: uv run --no-sync make -C sphinx-docs coverage html
+        run: cd sphinx-docs && make -b coverage html
       # for pull requests, exit with error if documentation coverage is incomplete
       - name: Report on documentation coverage
         if: ${{ github.event_name == 'pull_request' }}
