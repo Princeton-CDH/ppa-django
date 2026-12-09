@@ -61,31 +61,24 @@ jobs:
       - name: Copy solr configsets to working solr directory
         run: "docker exec -d ${{ job.services.solr.id }} cp -r /opt/solr/server/solr/configsets /var/solr/data"
 
-      # use python version for current build
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        # uses .python-version to determine python version
-
-      - name: Cache pip
-        uses: actions/cache@v4
+      # uv reads .python-version automatically.
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
         with:
-          path: ~/.cache/pip
-          key: pip-${{ env.PYTHON_VERSION }}-${{ hashFiles('requirements.txt') }}
-          restore-keys: |
-            pip-${{ env.PYTHON_VERSION }}-${{ hashFiles('requirements.txt') }}
-            pip-${{ env.PYTHON_VERSION }}
-            pip-
+          enable-cache: true
+          cache-dependency-glob: |
+            .python-version
+            pyproject.toml
+            uv.lock
 
       - name: Install dependencies
-        run: |
-          pip install -r requirements.txt
-          pip install -r dev-requirements.txt
+        run: uv sync
 
       - name: Setup local_settings.py
-        run: python -c "import uuid; print('SECRET_KEY = \'%s\'' % uuid.uuid4())" >> ppa/settings/local_settings.py
+        run: uv run --no-sync python -c "import uuid; print('SECRET_KEY = \'%s\'' % uuid.uuid4())" >> ppa/settings/local_settings.py
 
       - name: Run pytest
-        run: pytest --cov=./ --cov-report=xml
+        run: uv run --no-sync pytest --cov=./ --cov-report=xml
 
       - name: Upload test coverage to Codecov
         uses: codecov/codecov-action@v4
